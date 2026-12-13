@@ -10,6 +10,7 @@ import broad from './agac.webp'
 import * as T from 'three'
 import stone from './mat0.jpg'
 import basalt22 from './fener-bazalt.webp'
+import wool23URL from './fener-yun.webp'
 import boards from './mat1.jpg'
 import plaster from './mat2.jpg'
 import silk from './mat3.jpg'
@@ -20,7 +21,7 @@ async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
 view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=2.45
 scene.fog=new T.FogExp2(0x526e84,.0108)
@@ -1142,6 +1143,21 @@ function hazire19(p,bounds,lights,kit){
  for(const z of [tz-3.5,tz+3.5]){box(p,oak,tx-3.6,.5,z,2.6,.2,.65);solid(base,tx-3.6,z,.55,.55,.43);bounds.push([tx-3.6,z,1.3,.33,.65]);}
  tree(X-23,Z+24,9);tree(X-23,Z+7,8);
 }
+// Swept tiled roof shared by both Selvi pavilions; interior clearance stays unchanged.
+const pavilionRoof23=(()=>{
+ const nx=46,nz=28,g=new T.PlaneGeometry(7.68,6.7,nx,nz).rotateX(-pi/2);
+ const p=g.attributes.position,uv=g.attributes.uv;
+ for(let i=0;i<p.count;i++){
+  const x=p.getX(i),z=p.getZ(i),span=abs(z)/3.35,end=abs(x)/3.84;
+  const roll=.064*(.5+.5*cos(x*21.6))**3;
+  p.setY(i,.945-.76*span**.84+.11*span**6+.115*end**6*span+roll);
+  uv.setXY(i,x/2.4+.5,z/2.4+.5);
+ }
+ g.computeVertexNormals();
+ return g;
+})();
+const pavilionClay23=mat(0x66514d,tile(rock,2),.79);
+pavilionClay23.bumpMap=pavilionClay23.map;pavilionClay23.bumpScale=.022;
 function selviCourt18(p,bounds,lights,kit){
  const {box,mesh,lamp,cypress,group,V,cyl,cone,base,wall,brick,oak,beam,roof,gold,moss,ceramic,pool,iron,jet,streamMat}=kit;
  const Z=128;
@@ -1182,9 +1198,17 @@ function selviCourt18(p,bounds,lights,kit){
    for(const d of [-1,1])box(p,beam,x+d*2.74,3.1,z+dz,.13,.79,.13).rotation.z=d*.57;
   }
   for(const dx of [-3.2,3.2])box(p,oak,x+dx,3.55,z,.34,.28,5.7);
-  const canopy=box(p,roof,x,3.76,z,7.4,.38,6.3);canopy.userData.cover=true;
-  for(const dz of [-1.53,1.53])box(p,roof,x,4.26,z+dz,7.4,.19,3.5).rotation.x=dz>0?-.28:.28;
-  box(p,beam,x,4.73,z,7.55,.19,.27);
+  const canopy=box(p,beam,x,3.70,z,7.4,.23,6.31);canopy.userData.cover=true;
+  mesh(p,pavilionRoof23,pavilionClay23,x,3.71,z);
+  for(const d of [-1,1]){
+   box(p,oak,x,3.95,z+d*3.32,7.70,.15,.14);
+   box(p,ceramic,x,3.835,z+d*3.31,6.58,.07,.06);
+   for(let k=-4;k<=4;k++){
+    const px=x+k*.68;
+    const brace=box(p,beam,px,3.22,z+d*2.76,.048,.5,.067);brace.rotation.z=(k%2===0?.58:-.58);
+   }
+  }
+  mesh(p,cyl,pavilionClay23,x,4.693,z,.119,7.77,.119).rotation.z=pi/2;
   lamp(p,x,3.12,z);lights.push(new V(x,3.12,z));
  }
  // Octagonal tiled fountain, walkable on all sides; animated water uses the existing shader.
@@ -1403,7 +1427,7 @@ ball(body,leather,-.21,.022,-.04,.077,.098,.11)
 let head=group(body,0,.668,-.023)
 let faceMaterial=mat(0xfff2e9,faceTex,.68)
 faceMaterial.emissiveMap=faceTex
-faceMaterial.emissive.setRGB(.28,.24,.21)
+faceMaterial.emissive.setRGB(.12,.105,.09)
 function skull(cols,rows){
 const shape=[[0,.008,.015,-.052],[.055,.05,.045,-.039],[.16,.073,.068,-.021],[.32,.085,.089,-.006],[.52,.092,.104,0],[.7,.094,.109,.004],[.87,.081,.094,.008],[.97,.049,.062,.01],[1,.001,.002,.012]]
 let xyz=[],uv=[],idx=[]
@@ -1425,30 +1449,42 @@ let g=new T.BufferGeometry()
 g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();return g}
 let closeFace=skull(96,80),walkFace=skull(36,28)
 let skullMesh=mesh(head,walkFace,faceMaterial,0,0,0)
-let hoodMat=mat(0x9896a0,brocade,.84)
-hoodMat.side=T.DoubleSide
-let hoodShape=new T.PlaneGeometry(1,1,48,20),hp=hoodShape.attributes.position
-for(let i=0;i<hp.count;i++){
-let b=1-Math.floor(i/49)/20,u=i%49/48
-let opening=.86+.45*(1-b)-.55*b**5
-let a=opening+u*(2*pi-2*opening)
-let r=.113+.028*(1-b)**4+.005*sin(12*a+3*b)
-hp.setXYZ(i,r*sin(a),-.155+.274*b,-.16*cos(a)+.006)}
-hoodShape.computeVertexNormals()
-mesh(head,hoodShape,hoodMat,0,0,0)
-for(let s of [-1,1]){
-let points=[]
-for(let j=3;j<=20;j++)points.push(new V().fromBufferAttribute(hp,49*j+(s<0?48:0)))
-mesh(head,new T.TubeGeometry(new T.CatmullRomCurve3(points),24,.0045,6,false),leather,0,0,0)
+// A rounded cloth hood: pinned nape, an open face and a gathered crown.
+const hoodMat=mat(0xaaa8a9,tile(wool23,3),.92);
+hoodMat.side=T.DoubleSide;
+hoodMat.bumpMap=hoodMat.map;hoodMat.bumpScale=.005;
+const hoodRows23=[
+ [0,-.169,.110,.115,.033,1.02],[.21,-.105,.137,.146,.030,.95],
+ [.47,-.025,.147,.159,.025,.86],[.66,.045,.143,.161,.023,.73],
+ [.82,.107,.121,.152,.020,.54],[.93,.151,.081,.094,.021,.36],
+ [1,.172,.004,.005,.020,.05]
+];
+function hoodPosition23(u,v,out){
+ let k=1;while(hoodRows23[k][0]<v)k++;
+ const a=hoodRows23[k-1],b=hoodRows23[k],f=(v-a[0])/(b[0]-a[0]);
+ const n=j=>T.MathUtils.lerp(a[j],b[j],f);
+ const angle=n(5)+u*(2*pi-2*n(5));
+ const fold=.005*sin(angle*7+v*6)*sin(pi*v)+.004*cos(angle*11)*sin(pi*v)**2;
+ return out.set((n(2)+fold)*sin(angle),n(1)+.004*sin(2*angle)*sin(pi*v),n(4)-(n(3)+fold)*cos(angle));
 }
-mesh(head,fine,dark,0,.108,.007,.126,.063,.147)
-for(let i=0;i<5;i++){
-let band=mesh(head,fine,i===1?red:hoodMat,0,.088+i*.014,0,.127-i*.003,.020,.149-i*.003)
-band.rotation.z=.077*sin(i*1.7)}
-ball(head,gold,0,.099,-.151,.013,.016,.005)
-ball(head,red,0,.1,-.156,.008,.011,.003)
-form(body,dark,[[.45,.098,.093],[.61,.079,.083]])
-for(let j=0;j<4;j++)mesh(body,fine,j===2?red:coat,0,.459+j*.019,0,.224-j*.023,.049,.161-j*.006).rotation.z=sin(j)*.09
+function buildHood23(cols,rows){
+ const g=new T.PlaneGeometry(1,1,cols,rows),p=g.attributes.position,v=new V();
+ for(let i=0;i<p.count;i++){
+  hoodPosition23((i%(cols+1))/cols,1-Math.floor(i/(cols+1))/rows,v);
+  p.setXYZ(i,v.x,v.y,v.z);
+ }
+ g.computeVertexNormals();g.computeBoundingBox();g.computeBoundingSphere();
+ return g;
+}
+const hoodClose23=buildHood23(48,24),hoodFar23=buildHood23(26,16);
+const hoodMesh23=mesh(head,hoodFar23,hoodMat,0,0,0);
+const braidMat23=mat(0x62514b,brocade,.77);
+const hoodEdge23=Array.from({length:33},(_,j)=>hoodPosition23(j<17?0:1,j<17?j/16:(32-j)/16,new V()));
+mesh(head,new T.TubeGeometry(new T.CatmullRomCurve3(hoodEdge23),42,.0054,5,false),braidMat23,0,0,0);
+form(body,dark,[[.46,.093,.086],[.606,.079,.078]]);
+form(body,hoodMat,[[.424,.214,.159,.020],[.461,.197,.162,.026],[.498,.159,.137,.026],[.546,.132,.102,.027],[.591,.095,.085,.016]]);
+for(const side of [-1,1])ball(body,leather,side*.122,.485,-.094,.046,.055,.028);
+ball(body,gold,.084,.492,-.119,.015,.016,.006);
 for(let s of [-1,1]){
 let belt=new T.PlaneGeometry(1,1,4,24),bp=belt.attributes.position
 for(let i=0;i<bp.count;i++){
@@ -1488,7 +1524,14 @@ for(let h of [-.224,-.107])form(elbow,leather,[[h,.065,.068],[h+.02,.067,.072]])
 limbs.push({s,hip,knee,arm,elbow,foot})}
 const redDye=new T.Color(0x62516c),ivoryDye=new T.Color(0xfff8ef)
 let capeMat=mat(0xfff8ef,eagle,.59);capeMat.emissiveMap=eagle;capeMat.emissive.setRGB(.19,.17,.14);capeMat.side=T.DoubleSide
-let cape=mesh(body,new T.PlaneGeometry(1,1,32,26),capeMat,0,0,0),cp=cape.geometry.attributes.position
+const capeLevels23=[[20,16],[32,26]].map(([cols,rows])=>{
+ const geometry=new T.PlaneGeometry(1,1,cols,rows);
+ geometry.attributes.position.setUsage(T.DynamicDrawUsage);
+ geometry.attributes.normal.setUsage(T.DynamicDrawUsage);
+ return {geometry,cols,rows,position:geometry.attributes.position};
+});
+let cape=mesh(body,capeLevels23[1].geometry,capeMat,0,0,0);
+cape.frustumCulled=false;
 let shadow=new T.MeshBasicMaterial({map:halo.map,color:0x000000,transparent:true,opacity:1,depthWrite:false});mesh(hero,plane,shadow,0,.009,0,2.4,1,1.6).castShadow=false
 const rim=new T.DirectionalLight(0xaccfff,2.1);rim.position.set(4,3,-4);scene.add(rim)
 let mantle=mesh(body,new T.PlaneGeometry(1,1,32,10),coat,0,0,0)
@@ -1658,12 +1701,15 @@ inverseTorso.copy(body.quaternion).invert()
 for(let l of limbs)solveLeg(l,angle,l.roll)
 waterSteps(dt)
 clothMotion(dt,v)
-for(let row=0;row<=26;row++){
-let b=row/26,flaring=b*b
+const clothDetail=capeLevels23[quality!==0&&(portrait||dist<5.6)?1:0];
+cape.geometry=clothDetail.geometry;
+const {cols,rows,position:cp}=clothDetail;
+for(let row=0;row<=rows;row++){
+let b=row/rows,flaring=b*b
 let waveX=.021*wind*sin(windClock.value*2.15+b*3.9)+tail
 let flutter=.031*b*sin(phase*2+b*6+t)
-for(let col=0;col<33;col++){
-let i=row*33+col,u=col/16-1
+for(let col=0;col<=cols;col++){
+let i=row*(cols+1)+col,u=col*2/cols-1
 let folds=.021*cos(u*17+b*1.8)+flaring*.034*sin(10*u+2.65*t)
 let back=.173+.14*b+dragBack*flaring+folds+flutter-.08*u*u
 cp.setXYZ(i,u*(.207+.174*b)+flaring*waveX,.498-b*(1.105-.112*u*u)+flaring*(.022*sin(u*13+t*3)+dragBack*.36),max(.105+.08*b,back))}}
@@ -2013,7 +2059,7 @@ for(let s=.12;s<limit+.09;s+=.09){
 if(!clearView(anchor.x+arm.x*s,anchor.y+arm.y*s,anchor.z+arm.z*s,yaw)){limit=max(.14,s-.11);break}}
 dist=min(limit,dist+(limit-dist)*(1-Math.exp(-7*dt)));cam.position.copy(anchor).addScaledVector(arm,dist);cam.lookAt(anchor)
 for(let {item,geom,low} of garmentLOD)item.geometry=dist<2.25?geom:low
-hero.visible=dist>(portrait?.23:.58);skullMesh.geometry=dist<1.9?closeFace:walkFace;skullMesh.visible=cos(yaw-hero.rotation.y)<.71;contactShadows()
+hero.visible=dist>(portrait?.23:.58);skullMesh.geometry=dist<1.9?closeFace:walkFace;hoodMesh23.geometry=dist<2.15?hoodClose23:hoodFar23;skullMesh.visible=cos(yaw-hero.rotation.y)<.71;contactShadows()
 if(lightOrigin.distanceToSquared(pos)>1||quality!==lastLOD){
 lightOrigin.copy(pos);sun.position.copy(pos).add(new V(-10,31,-22));sun.target.position.copy(pos);sun.shadow.needsUpdate=true}
 streetLight(dt,t)
@@ -2095,12 +2141,14 @@ checks.kumas=chunks.get('0,0').p.children.filter(o=>o.geometry===pennant).reduce
 checks.ustEngel=!cameraPoint(0,4.4,4)&&cameraPoint(0,1.6,4)
 checks.gizli=behindHouse([[5,5,4.22,4]],new V(0,2,0),15,0,15,1)
 checks.acik=!behindHouse([[5,5,4.22,4]],new V(0,2,0),15,0,-15,1)
-checks.pelerin=body.children.includes(cape)&&cp.count===891&&[cloth,eagle].includes(capeMat.map)
+checks.pelerin=body.children.includes(cape)&&capeLevels23[1].position.count===891&&[cloth,eagle].includes(capeMat.map)
 checks.temas=limbs.every(l=>l.contact.parent===scene)
 checks.atalet=(()=>{clothMotion(.14,4.5);let a=dragBack;for(let j=0;j<20;j++)clothMotion(.1,0);return a>0&&abs(dragBack)<.001})()
 checks.giysi=garmentLOD.length>0&&garmentLOD.every(l=>l.low.attributes.position.count<l.geom.attributes.position.count)
 checks.yuz=closeFace.attributes.position.count>walkFace.attributes.position.count&&skullMesh.parent===head
-checks.kapusion=hp.count===1029&&hp.array.every(Number.isFinite)
+checks.kapusion=[hoodClose23,hoodFar23].every(g=>g.attributes.position.array.every(Number.isFinite)&&g.boundingBox.max.y>.16)&&hoodMesh23.parent===head;
+checks.pelerinLOD23=capeLevels23[0].position.count===357&&capeLevels23[0].geometry.index.count<capeLevels23[1].geometry.index.count;
+checks.kapusionYuz23=hoodPosition23(0,.60,new V()).x>.085&&hoodPosition23(.5,.61,new V()).z>.16;
 checks.portre=(()=>{let y=yaw;togglePortrait();let good=cam.fov===32;exitPortrait();return good&&yaw===y&&!portrait})()
 checks.yokus=Array.from({length:225},(_,i)=>37+i*.25).every(z=>free(0,z)&&abs(elevation(0,z)-elevation(0,z-.25))<=.046)
 checks.kemerAlti=cameraPoint(0,3.77,64.2)&&!cameraPoint(0,7.4,64.2)
@@ -2207,11 +2255,12 @@ checks.rihtimDonati22=(()=>{
  &&[-15,15].every(x=>free(x,-33))&&[-19,-11,11,19].every(x=>!free(x,-31.05));
 })();
 stream(0,106);
+checks.selviCati23=chunks.get('0,2').p.children.some(o=>o.geometry===pavilionRoof23&&o.count===2)&&free(13,128)&&shelter(13,128)>3;
 checks.cephe21=chunks.get('1,2').p.children.some(o=>o.geometry===recess21&&o.count===6);
 checks.uv21=(()=>{let g=new T.Group();let o=pave21(g,64,128,8,64,.07),a=o.geometry.attributes.uv;let u=[],v=[];for(let i=0;i<a.count;i++){u.push(a.getX(i));v.push(a.getY(i))}o.geometry.dispose();return abs((Math.max(...u)-Math.min(...u))-.125)<.00001&&abs(Math.max(...v)-Math.min(...v)-1)<.00001})();
-stream(pos.x,pos.z);
+reset();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};

@@ -51,6 +51,13 @@ def main():
                 touch('touchEnd')
                 turned = state()
                 assert abs(turned['yaw'] - moved['yaw']) > .2
+                touch('touchStart', (510, 225), (612, 225))
+                touch('touchMove', (477, 225), (647, 225))
+                touch('touchEnd')
+                pinch = state()
+                assert pinch['zoom'] < turned['zoom'] - .4
+                assert abs(pinch['yaw'] - turned['yaw']) < .005
+                assert pinch['capeVertices'] == 357
                 page.locator('#prefs').tap()
                 page.locator('#options [data-close]').tap()
                 p0 = state()
@@ -62,6 +69,8 @@ def main():
                 report = {'viewport': page.viewport_size, 'device': 'emulated landscape touch, SwiftShader',
                     'walk_metres_z': round(abs(moved['z']-initial['z']),3),
                     'camera_delta_radians': round(abs(turned['yaw']-moved['yaw']),3),
+                    'pinch_zoom_delta': round(pinch['zoom']-turned['zoom'],2),
+                    'low_cloth_vertices': pinch['capeVertices'],
                     'no_stuck_input_after_dialog': True, 'errors': errors}
                 (OUT/'touch-report.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report))

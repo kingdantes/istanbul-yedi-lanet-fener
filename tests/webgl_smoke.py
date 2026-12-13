@@ -70,6 +70,24 @@ try:
             }
             page.screenshot(path=str(OUT / 'fener-yuruyus.png'),timeout=90000)
             report['screenshots'].append('fener-yuruyus.png')
+            # At normal distance use the smaller hood; entering portrait swaps to the
+            # close mesh and does not alter the world position.
+            page.locator('#prefs').click()
+            page.locator('#home').click()
+            page.wait_for_function("window.fenerDiagnostics().hoodVertices===459")
+            rest = state()
+            page.keyboard.press('v')
+            page.wait_for_function("(() => {const s=window.fenerDiagnostics();return s.portrait && s.hoodVertices===1225 && s.cameraDistance<=1.05})()")
+            closeup = state()
+            assert closeup['x']==rest['x'] and closeup['z']==rest['z']
+            page.screenshot(path=str(OUT / 'portre.png'),timeout=90000)
+            report['screenshots'].append('portre.png')
+            page.keyboard.down('w')
+            try:
+                page.wait_for_function("(s) => !window.fenerDiagnostics().portrait && Math.abs(window.fenerDiagnostics().z-s.z)>.25", arg=closeup, timeout=90000)
+            finally:
+                page.keyboard.up('w')
+            report['input']['portrait_and_movement_exit'] = True
             # Exercise settings and verify actual canvas dimensions and scene metrics.
             profiles = {}
             for index, name in enumerate(['low','medium','high','ultra']):
@@ -85,6 +103,7 @@ try:
                 snap['slow_frames_over_50ms'] = sum(t>50 for t in times)
                 snap['canvas'] = page.locator('#view').evaluate("(e) => [e.width,e.height]")
                 profiles[name] = snap
+            assert profiles['low']['capeVertices'] == 357 and profiles['high']['capeVertices'] == 891
             assert [profiles[n]['canvas'][0] for n in ('low','medium','high')] == [556,768,960]
             report['software_frame_metrics'] = profiles
             assert not report['errors'], report['errors']
