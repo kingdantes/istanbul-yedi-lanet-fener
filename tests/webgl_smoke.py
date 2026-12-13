@@ -138,6 +138,14 @@ try:
             assert nav['routeName'] == 'Doğu İskelesi' and nav['route'] >= 2
             page.locator('#world [data-close]').click()
             report['exploration']['eastern_pier_route'] = True
+            page.locator('#prefs').click()
+            page.locator('#garden').click()
+            page.locator('#map').click()
+            for name in ['Servili Seyir Terası','Köşk Merdiveni','Köşk Rampası']:
+                page.locator('#destination').select_option(name)
+                assert state()['routeName'] == name and state()['route'] >= 1
+            page.locator('#world [data-close]').click()
+            report['exploration']['servili_kosk_targets'] = True
             assert not report['errors'], report['errors']
             report['passed'] = True
         finally:

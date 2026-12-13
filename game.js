@@ -370,12 +370,28 @@ let lastCull=new V(999,999,999),lastLOD=-1;
 const fruit=new T.IcosahedronGeometry(1,0)
 let chunks=new Map(),blocks=[],lamps=[],cx,cz,quality=2
 const terrace=mat(0x95877a,tile(rock,13),.34);terrace.bumpMap=terrace.map;terrace.bumpScale=.055;terrace.envMap=sky;terrace.envMapIntensity=.27
+// One profile for rendered treads, ankle targets, movement, navigation and camera.
+const garden29={west:40,east:94,lo:46,hi:82,rise:.18,tread:.5,steps:12,half:2.5,top:2.16,roof:6.89,radius:6.30};
+const gardenVista29={name:'Servili Seyir Terası',to:[64,-13.25]};
+const gardenWest29={name:'Köşk Merdiveni',to:[43,0]};
+const gardenEast29={name:'Köşk Rampası',to:[88,0]};
+const gardenTargets29=Object.fromEntries([gardenVista29,gardenWest29,gardenEast29].map(x=>[x.name,x.to]));
+function gardenHeight29(x,z){
+ const g=garden29;
+ if(abs(z)>16||x<g.west||x>g.east)return 0;
+ if(x>=g.lo&&x<=g.hi)return g.top;
+ if(abs(z)>g.half)return 0;
+ if(x<g.lo)return min(g.steps,1+Math.floor((x-g.west)/g.tread))*g.rise;
+ return (g.east-x)*g.rise;
+}
+function gardenRoof29(x,z){
+ const d=Math.hypot(x-64,z);
+ if(d<garden29.radius)return garden29.roof;
+ return 0;
+}
 function elevation(x,z){
-if(z>=40&&z<=92)return terraceHeight(x,z)
-if(abs(z)>16||x<=40||x>=94)return 0
-if(x<46)return abs(z)<=2.5?Math.floor((x-40)*2+.0001)*.18:0
-if(x>82)return abs(z)<=2.5?(94-x)*.18:0
-return 2.16
+ if(z>=40&&z<=92)return terraceHeight(x,z);
+ return gardenHeight29(x,z);
 }
 const leafPlane=new T.PlaneGeometry(1,1,1,6)
 const trees=[tall,wideTree].map(texture=>{
@@ -640,15 +656,81 @@ box(court,beam,x-s*.91,.69,z,.11,1.38,.11)
 }
 }
 
+// A continuous rib follows the meridian of the lead-covered cupola.
+// Model only the upper shell; a full sphere's lower half hung through the ceiling.
+const gardenDome29=new T.LatheGeometry(Array.from({length:21},(_,i)=>{
+ const a=i*pi/40;return new T.Vector2(5.6*cos(a),2.65*sin(a));
+}),48);
+const gardenRib29=new T.TubeGeometry(new T.CatmullRomCurve3(Array.from({length:15},(_,i)=>{
+ const a=i*pi/28;return new V(5.61*cos(a),5.14+2.66*sin(a),0);
+})),24,.035,5,false);
+// Avoid stretching one tile across a retaining wall or compressing it onto a riser.
+const gardenBlocks29=new Map();
+const gardenCeil29=new T.CircleGeometry(4.62,48).rotateX(pi/2);
+const gardenDry29=new T.CircleGeometry(5.56,48).rotateX(-pi/2);
+const gardenInlay29=new T.RingGeometry(5.49,5.56,48).rotateX(-pi/2);
+const gardenBead29=new T.TorusGeometry(4.68,.05,6,48).rotateX(pi/2);
+function gardenStone29(p,m,x,y,z,w,h,d){
+ const key=[w,h,d].join(',');
+ let geo=gardenBlocks29.get(key);
+ if(!geo){
+  geo=new T.BoxGeometry(w,h,d);
+  const at=geo.attributes.position,n=geo.attributes.normal,uv=geo.attributes.uv;
+  for(let j=0;j<at.count;j++){
+   const a=at.getX(j),b=at.getY(j),c=at.getZ(j);
+   const u=abs(n.getX(j))>.5?c:a,v=abs(n.getY(j))>.5?c:b;
+   uv.setXY(j,.5+u*.66,.5+v*.66);
+  }
+  gardenBlocks29.set(key,geo);
+ }
+ return mesh(p,geo,m,x,y,z);
+}
 function garden(p,bounds,ls){
-let y=2.16
-box(p,base,64,1.06,0,36,2.12,32)
-box(p,wall,64,2.08,0,36.15,.14,32.15)
-let top=mesh(p,plane,terrace,64,y,0,36,1,32)
-for(let j=1;j<=12;j++){
-box(p,base,40.25+j*.5,.09*j,0,.51,.18*j,5)
-box(p,wall,40.25+j*.5,.18*j-.023,0,.52,.046,5)}
-box(p,base,87.99,1.031,0,12.22,.1,5).rotation.z=-Math.atan(.18)
+ const g=garden29,y=g.top;
+ gardenStone29(p,quayAshlarMat27,64,1.055,0,36,2.11,32);
+ gardenStone29(p,quayAshlarMat27,64,2.08,0,36.05,.14,32.05);
+ mesh(p,plane,terrace,64,y,0,36,1,32);
+ for(let j=0;j<g.steps;j++){
+  const x=g.west+(j+.5)*g.tread,h=(j+1)*g.rise;
+  gardenStone29(p,quayAshlarMat27,x,h/2,0,g.tread,h,2*g.half);
+  gardenStone29(p,gardenPaving29,x,h-.021,0,g.tread,.042,2*g.half+.015);
+  box(p,wall,x-g.tread/2+.023,h-.024,0,.046,.048,2*g.half+.034);
+ }
+ const tilt=Math.atan(g.rise),length=(g.east-g.hi)/cos(tilt);
+ // Offset the slab perpendicular to its surface so its top meets both landings.
+ gardenStone29(p,gardenPaving29,(g.hi+g.east)/2-.05*sin(tilt),y/2-.05*cos(tilt),0,length,.10,2*g.half).rotation.z=-tilt;
+ for(const side of [-1,1]){
+  const z=side*2.19;
+  box(p,quayAshlarMat27,(g.hi+g.east)/2-.025*sin(tilt),y/2-.025*cos(tilt),z,length,.05,.17).rotation.z=-tilt;
+  for(const X of [40.18,45.77,82.23,93.76]){
+   const Z=side*2.64,H=gardenHeight29(X,0);
+   mesh(p,quayPillar27,quayAshlarMat27,X,H,Z);
+   bounds.push([X,Z,.25,.27,H+.83]);
+   lamp(p,X,H+.95,Z);const light=new V(X,H+.95,Z);light.power25=.32;ls.push(light);
+  }
+  for(const X of [49,79])for(const Z of [-12.8,12.8]){
+   // Side bays frame the vista; their furniture stays out of the through route.
+   box(p,oak,X,y+.48,Z,2.64,.15,.64);
+   for(const d of [-1,1])box(p,quayAshlarMat27,X+d*.92,y+.21,Z,.24,.42,.51);
+   bounds.push([X,Z,1.32,.33,y+.56]);
+  }
+ }
+ for(const z of [-2.14,2.14]){
+  for(const x of [51.15,76.85]){
+   box(p,base,x,y+.008,z,9.9,.016,.28);
+   for(let j=0;j<13;j++)box(p,ceramic,x+(j-6)*.72,y+.019,z,.19,.02,.19).rotation.y=pi/4;
+  }
+ }
+ for(const x of [61.5,66.5]){
+  const z=-14.2;
+  mesh(p,basin,quayAshlarMat27,x,y+.24,z,.47,.48,.47);
+  mesh(p,paintedBand,ceramic,x,y+.50,z,.50,.15,.50);
+  for(let j=0;j<3;j++)mesh(p,leafPlane,trees[1],x,y+.95,z,1.03,.98,1).rotation.y=j*pi/3;
+  bounds.push([x,z,.49,.49,y+1.38]);
+ }
+ box(p,oak,64,y+.47,-14.63,2.42,.13,.59);
+ for(const d of [-1,1])box(p,quayAshlarMat27,64+d*.84,y+.2,-14.63,.26,.40,.52);
+ bounds.push([64,-14.63,1.21,.30,y+.55]);
 for(let s of [-1,1]){
 box(p,base,64,2.55,s*15.85,36,.78,.3)
 box(p,wall,64,2.99,s*15.85,36,.11,.46)
@@ -662,7 +744,7 @@ bounds.push([X,z,.21,6.77,3.1])
 for(let [a,b] of [[40,46],[82,94]]){
 bounds.push([(a+b)/2,s*2.51,(b-a)/2,.12,3.1])
 for(let k=a;k<=b;k++){
-let h=elevation(k,0)
+let h=gardenHeight29(k,0)
 box(p,base,k,h/2+.32,s*2.51,.99,h+.64,.24)
 box(p,wall,k,h+.67,s*2.51,1,.08,.31)}}
 for(let X of [46,54,74,82]){
@@ -684,6 +766,8 @@ cypress(p,x,2.36,b,h+1,k%2)
 for(let n=0;n<5;n++)mesh(p,leafPlane,trees[n%2],x+rand()-.5,2.73,b+rand()-.5,1.54,.94,1).rotation.y=n*1.34
 }}}
 let a=group(p,64,y,0)
+mesh(a,gardenDry29,gardenDryMat29,0,.013,0);
+mesh(a,gardenInlay29,capstone27,0,.017,0);
 for(let k=0;k<8;k++){
 let angle=pi/8+k*pi/4,x=5*cos(angle),z=5*sin(angle)
 mesh(a,cyl,wall,x,2.31,z,.22,4.62,.22)
@@ -693,10 +777,21 @@ let arch=group(a,0,0,0);arch.rotation.y=k*pi/4
 mesh(arch,arcade,wall,0,0,4.42)
 box(arch,red,0,4.54,4.82,3.84,.26,.046)
 for(let h of [4.38,4.7])box(arch,gold,0,h,4.84,3.84,.04,.06)
-for(let t of [-1,1])box(arch,red,t*1.65,3.77,4.82,.47,1.21,.05)
+for(let t of [-1,1])box(arch,ceramic,t*1.65,3.77,4.82,.47,1.21,.05)
+}
+mesh(a,gardenCeil29,gardenCeilMat29,0,4.641,0);
+mesh(a,gardenBead29,gold,0,4.626,0);
+for(let j=0;j<8;j++){
+ const t=j*pi/4;
+ box(a,beam,2.3*cos(t),4.635,2.3*sin(t),4.37,.079,.105).rotation.y=-t;
 }
 for(let [h,w,m] of [[4.73,5.87,beam],[4.92,6.1,gold],[5.04,6.31,roof]])mesh(a,cyl,m,0,h,0,w,.16,w)
-ball(a,roof,0,5.14,0,5.6,2.65,5.6)
+mesh(a,gardenDome29,roof,0,5.14,0)
+for(let j=0;j<12;j++)mesh(a,gardenRib29,beam,0,0,0).rotation.y=j*pi/6
+for(let j=0;j<24;j++){
+ const t=j*pi/12;
+ box(a,beam,5.63*cos(t),4.70,5.63*sin(t),.22,.23,.38).rotation.y=-t;
+}
 mesh(a,cone,gold,0,8.22,0,.18,1.4,.18)
 mesh(a,cyl,iron,0,3.86,0,.037,2.5,.037)
 lamp(a,0,2.69,0);ls.push(new V(64,4.82,0))
@@ -1456,6 +1551,13 @@ const shoreWalk27={name:'Rıhtım Seyirliği',to:[37,-27.4],x0:19.5,x1:95.5,z0:-
  rail:[[19.5,44.8],[53.2,74.8],[83.2,95.5]]};
 const quayAshlarMat27=mat(0xa89b89,quayAshlar27,.82);
 quayAshlarMat27.bumpMap=quayAshlar27;quayAshlarMat27.bumpScale=.034;
+const gardenPaving29=mat(0xaaa393,basalt,.66);
+gardenPaving29.bumpMap=basalt;gardenPaving29.bumpScale=.028;gardenPaving29.envMap=sky;gardenPaving29.envMapIntensity=.14;
+const gardenDryMap29=tile(basalt,7);
+const gardenDryMat29=mat(0x89877d,gardenDryMap29,.87);
+gardenDryMat29.bumpMap=gardenDryMap29;gardenDryMat29.bumpScale=.035;
+const gardenCeilMat29=mat(0xa19183,tile(porcelain,4),.81);
+gardenCeilMat29.emissive.setHex(0xa47750);gardenCeilMat29.emissiveMap=gardenCeilMat29.map;gardenCeilMat29.emissiveIntensity=.27;
 const capstone27=mat(0x9b8b74,rock,.82);
 const quayPillar27=new T.LatheGeometry([
  new T.Vector2(.34,0),new T.Vector2(.34,.10),new T.Vector2(.26,.12),
@@ -1991,7 +2093,7 @@ function shelter(x,z){
  let edge=max(abs(x+64),abs(z))
  if(edge>10&&edge<20.5)return 9.8
  if(abs(x)<25&&abs(z-64.2)<1.55)return 8.8
- if((x-64)**2+z*z<38)return 10
+ if(gardenRoof29(x,z))return gardenRoof29(x,z)
  return max(arastaCover(x,z),overhead(x,z))
 }
 function rainHit(x,z,y){
@@ -2318,7 +2420,11 @@ if(!big||local){
  for(let i of [-1,1])for(let j of [-1,1]){
  g.fillStyle='#967d5d';g.beginPath();g.arc(-64+i*9,64+j*9,4.3,0,2*pi);g.fill();g.stroke()
  }
- g.fillStyle='#64845d';g.fillRect(47,-15,34,30);g.fillStyle='#d3bc85';g.fillRect(40,-2,54,4);g.beginPath();g.arc(64,0,5,0,pi*2);g.fill()}
+ g.fillStyle='#64845d';g.fillRect(46,-16,36,32);
+ g.fillStyle='#d3bc85';g.fillRect(40,-2.5,54,5);g.fillRect(61,-15.5,6,15.5);
+ g.fillStyle='#a38766';for(let x=40;x<46;x+=garden29.tread)g.fillRect(x,-2.5,.09,5);
+ g.strokeStyle='#a38766';g.strokeRect(82,-2.5,12,5);
+ g.fillStyle='#d3bc85';g.beginPath();g.arc(64,0,garden29.radius,0,pi*2);g.fill()}
 if(!big||local){
 g.fillStyle='#77adab';g.fillRect(fountain25.x+.15,fountain25.z-.75,1.04,1.5);
 g.fillStyle='#9d8c72';g.fillRect(shoreWalk27.x0,shoreWalk27.z0,shoreWalk27.x1-shoreWalk27.x0,shoreWalk27.z1-shoreWalk27.z0);
@@ -2336,8 +2442,8 @@ if(local){
 if(!marker){g.lineWidth=.48;g.strokeStyle='#ead2a4';g.setLineDash([1,1])
 g.beginPath();g.moveTo(0,14);g.lineTo(0,-29);g.lineTo(15,-29);g.lineTo(15,-48);g.lineTo(-15,-48);g.lineTo(-15,-29);g.moveTo(0,0);g.lineTo(64,0);g.moveTo(0,0);g.lineTo(-58,0);g.lineTo(-58,-6);g.lineTo(-64,-6);g.lineTo(-64,-29);g.moveTo(0,14);g.lineTo(0,92);g.stroke();g.setLineDash([])}
 labels=[]
-const doors={[balatGate28.name]:balatGate28.to,[fountain25.name]:fountain25.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],'Merdiven':[43,0],'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
-for(let [title,x,z] of [[fountain25.name,8,2],[shoreWalk27.name,35,-23],[balatGate28.name,-31.2,-3.2],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],['Merdiven',42,7],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
+const doors={[balatGate28.name]:balatGate28.to,[fountain25.name]:fountain25.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],...gardenTargets29,'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
+for(let [title,x,z] of [[fountain25.name,8,2],[shoreWalk27.name,35,-23],[balatGate28.name,-31.2,-3.2],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],[gardenWest29.name,42,7],[gardenEast29.name,87,7],[gardenVista29.name,64,-18],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
 if(abs(x-pos.x)>68.9||abs(z-pos.z)>68.9)continue
 g.font='5.1px Georgia';g.textAlign='center';g.fillStyle='#09131dee';let w=g.measureText(title).width+2;let spanX=68-w/2;x=max(pos.x-spanX,min(pos.x+spanX,x));z=max(pos.z-62,min(pos.z+66,z));if(doors[title])labels.push({name:title,x,z,w,to:doors[title]});g.fillRect(x-w/2,z-5,w,6.6);g.fillStyle='#ffdfac';g.fillStyle=doors[title]?'#9cebdc':'#ffdfac';g.fillText(title,x,z)}
 }}
@@ -2434,6 +2540,8 @@ function clearView(x,y,z,angle){
  return !overhead(x+u,z+v,y+.36)&&!overhead(x-u,z-v,y+.36)
 }
 function cameraPoint(x,y,z){
+ const g=garden29,roof=gardenRoof29(x,z);
+ if(roof&&y>roof-.13&&y<g.top+5.22+2.65*Math.sqrt(max(0,1-((x-64)**2+z*z)/31.36))+.14)return false;
  if(balatFootprint28(x,z)&&y>=balatCeiling28(z)-.10&&y<=balatGate28.roof+.14)return false;
 if(abs(x-64)<6.21&&abs(z+60.5)<6.21&&y>3.96&&y<6.45)return false
 if(gateRoof(x,z,y))return false
@@ -2565,7 +2673,7 @@ if(route.length){
 r.render(scene,cam);renderedFrames22++
 adapt(ms,now);frames.push(ms);if(frames.length>240)frames.shift()
 if(now-stamp>220){
-stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-balatGate28.x)<4.8&&abs(pos.z)<4.2?balatGate28.name:abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
+stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-balatGate28.x)<4.8&&abs(pos.z)<4.2?balatGate28.name:abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0&&abs(pos.x-64)<5&&pos.z< -11.5?gardenVista29.name:pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
 if(!$('stats').hidden){let sorted=[...frames].sort((a,b)=>b-a),avg=frames.reduce((a,b)=>a+b)/frames.length
 $('stats').textContent=[(1000/avg).toFixed(1)+' FPS · '+view.width+'×'+view.height+' · '+avg.toFixed(1)+' ms · %1 '+(1000/sorted[Math.floor(sorted.length*.01)]).toFixed(1)+' FPS',chunks.size+' aktif · '+reserve.size+' yedek · '+reused+' tekrar · '+r.info.render.calls+' çizim · '+r.info.render.triangles+' üçgen',loadTime+' ms hazırlık · '+frames.filter(f=>f>50).length+'/'+frames.length+' kare >50ms',performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB JS':''].join('\n')}}
 requestAnimationFrame(tick)}
@@ -2606,11 +2714,15 @@ let prefetched=reserve.get('2,0')
 checks.hazir=!!prefetched&&!prefetched.p.parent
 stream(70,0)
 checks.onbellek=chunks.get('2,0')===prefetched&&prefetched.p.parent===scene&&reused===1
-checks.servi=chunks.get('1,0').p.children.filter(o=>o.geometry===leafPlane).reduce((a,o)=>a+o.count,0)===224
+checks.servi=chunks.get('1,0').p.children.filter(o=>o.geometry===leafPlane).reduce((a,o)=>a+o.count,0)===230
 checks.kemer=chunks.get('1,0').p.children.some(o=>o.geometry===arcade&&o.count===8)
 checks.kosk=free(64,0)&&!free(52,9)&&!free(64,15.8)
 checks.yol=Array.from({length:241},(_,k)=>37+k*.25).every(x=>free(x,0)&&abs(elevation(x,0)-elevation(x-.25,0))<.19)
-checks.basamak=elevation(43,0)===1.08&&elevation(64,0)===2.16&&elevation(88,0)===1.08
+checks.basamak=elevation(43.25,0)===1.26&&elevation(64,0)===2.16&&elevation(88,0)===1.08
+checks.koskKotu29=Array.from({length:12},(_,j)=>[40+j*.5+.002,40+(j+1)*.5-.002].every(x=>abs(elevation(x,0)-(j+1)*.18)<1e-8)).every(Boolean)&&elevation(39.99,0)===0&&elevation(44,3)===0
+checks.koskSacak29=shelter(64,0)===garden29.roof&&cameraPoint(64,5.8,0)&&!cameraPoint(64,8.24,0)&&cameraPoint(64,10.5,0)&&shelter(64,-13.25)===0
+checks.koskSeyir29=validRoute([38,0],gardenVista29.to,true)&&validRoute([64,0],[95,0])&&!free(64,-14.63)&&free(...gardenVista29.to)
+checks.koskCephe29=chunks.get('1,0').p.children.some(o=>o.geometry===gardenRib29&&o.count===12)&&chunks.get('1,0').p.children.some(o=>o.geometry===gardenCeil29&&o.material===gardenCeilMat29)&&chunks.get('1,0').p.children.some(o=>o.geometry===gardenDome29)
 checks.parca=chunks.size===9&&!initial.p.parent&&chunks.has('2,0')
 stream(0,0)
 checks.geri=chunks.get('-1,0')===initial&&reserve.size<=6
@@ -2772,7 +2884,7 @@ $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotati
 $('hazire').onclick=()=>{reset();pos.set(-64,0,106);aim.set(-64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(-64,106);closeGameDialog22($('options'))};
 $('hamam').onclick=()=>{reset();pos.set(64,0,106);aim.set(64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(64,106);closeGameDialog22($('options'))};
 for(const id of ['east','pier','han','water','gate','bazaar','slope','garden','home','selvi','hazire','hamam']){const el=$(id),jump=el.onclick;el.onclick=()=>{clearRoute25();jump();draw(false)}};
-const sites17={...eastLandmarks26,[balatGate28.name]:balatGate28.to,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
+const sites17={...eastLandmarks26,...gardenTargets29,[balatGate28.name]:balatGate28.to,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
 $('destination').onchange=()=>{let point=sites17[$('destination').value];if(point){localMap=true;chooseTarget(...point,$('destination').value);draw(true);draw(false)}$('destination').selectedIndex=0};
 $('map').tabIndex=0;$('map').setAttribute('role','button');$('map').setAttribute('aria-label','Yakın çevre haritasını aç');$('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('map').onclick()}});
 function stopInput17(){stickOwner20=null;dashOwner21=null;keys={};joy=[0,0];run=false;vel.setScalar(0);pointers.clear();stick.firstChild.style.transform=''}
