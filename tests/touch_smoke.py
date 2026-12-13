@@ -70,6 +70,9 @@ def main():
                 assert 'Fener Çeşmesi' in page.locator('#hint').inner_text()
                 page.locator('#clearPin').tap()
                 assert state()['marker'] is None
+                page.locator('#destination').select_option('Rıhtım Seyirliği')
+                assert state()['routeName'] == 'Rıhtım Seyirliği' and state()['route'] >= 1
+                page.locator('#clearPin').tap()
                 page.locator('#world [data-close]').tap()
                 page.locator('#prefs').tap()
                 page.locator('#east').tap()
@@ -84,7 +87,7 @@ def main():
                     'camera_delta_radians': round(abs(turned['yaw']-moved['yaw']),3),
                     'pinch_zoom_delta': round(pinch['zoom']-turned['zoom'],2),
                     'low_cloth_vertices': pinch['capeVertices'],
-                    'named_destination_and_clear': True, 'eastern_pier_route': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
+                    'named_destination_and_clear': True, 'promenade_route': True, 'eastern_pier_route': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
                 (OUT/'touch-report.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report))
                 browser.close()
