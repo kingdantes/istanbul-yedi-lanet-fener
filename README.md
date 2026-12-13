@@ -1,9 +1,9 @@
-# İstanbul: Yedi Lanet — Fener
+# İstanbul: Yedi Lanet — Fener v0.20
 
-1700’ler İstanbul’undan esinlenen üçüncü şahıs açık dünya dark fantasy RPG.
+Üçüncü şahıs açık dünya keşif prototipi. Eski izometrik depodan ayrıdır.
 
-Bu depo önceki izometrik prototipten ayrıdır. Fener v0.20 kaynak paketi henüz aktarılmadı; bu ilk commit yalnızca depo hazırlığıdır. Kaynak aktarımından sonra `Ana-talimat.txt`, `Ek-talimat.txt`, `AGENTS.md` ve `GELISTIRME.md` bağlayıcı çalışma belgeleridir. Görsel kalite açıkça onaylanmadan RPG mekaniklerine geçilmez.
+**Aktarım durumu:** Derleme ve grafik testi altyapısı bu depoya eklenmiştir. Oyun kaynağı, kilit dosyası, tasarım belgeleri ve görsel varlıkların aktarımı henüz tamamlanmadı. Bu nedenle temiz derleme ve WebGL 2 testi doğrulanmış değildir.
 
-Planlanan doğrulama: Node 22, `npm ci`, `node build.mjs`, Playwright Chromium ve gerçek WebGL 2 smoke testleri. SwiftShader fiziksel GPU performansını doğrulamaz.
+Görsel kalite açıkça onaylanmadan RPG mekaniklerine geçilmez. Şifreli giriş kapsam dışıdır.
 
-Şifreli giriş ve erişim kısıtlaması şu aşamada kapsam dışıdır. Depo herkese açıktır; bu bir canlı dağıtım değildir.
+Tam kaynak aktarıldığında Node.js 22 ile `npm ci && node build.mjs`, ardından `python -m pip install -r tests/requirements.txt`, `python -m playwright install --with-deps chromium` ve `python tests/webgl_smoke.py` çalıştırılır. GitHub Actions bu kontrolleri otomatik yapar. SwiftShader gerçek GPU performansını doğrulamaz. Canlı dağıtım yapılmaz.

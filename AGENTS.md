@@ -1,0 +1,5 @@
+# İstanbul: Yedi Lanet — Fener
+
+Binding requirements: read `Ana-talimat.txt`, `Ek-talimat.txt` and the latest entries in `GELISTIRME.md` before editing. The visual approval gate remains closed: do not implement combat, quests, classes, economy, multiplayer or other RPG systems until Eren explicitly approves visual quality. Preserve the third-person camera, Ottoman dark-fantasy art direction, 8192 × 8192 m world target and 64 m streaming chunks. Do not confuse this project with the old isometric repository.
+
+Source of truth: `game.js`, `ui.html`, image assets and `build.mjs`. `Fener.html` is the generated standalone build; use `npm ci && node build.mjs` rather than editing minified identifiers. Legacy tests 17–20 cover the archived v0.20 standalone bundle and source, and may depend on minifier identifiers; use the actual browser smoke test for rebuilt outputs. Maintain the development log and accurately report test limitations, including GPU and 60 FPS validation. Never claim screenshot or FPS verification from a mock renderer. Do not commit credentials or deploy publicly without permission.
