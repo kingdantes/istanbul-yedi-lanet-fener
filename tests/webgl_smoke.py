@@ -117,6 +117,15 @@ try:
             page.locator('#options [data-close]').click()
             page.wait_for_function("(s) => {const n=window.fenerDiagnostics();return n.weather==='storm' && n.fogDensity>s.fogDensity+.0002 && n.rainAmount>s.rainAmount+.03 && n.wind>s.wind+.05}", arg=normal, timeout=90000)
             report['weather'] = {'shoulder_offset': round(normal['shoulderOffset'],3), 'storm_transition': True}
+            page.locator('#map').click()
+            page.locator('#destination').select_option('Fener Çeşmesi')
+            nav = state()
+            assert nav['routeName'] == 'Fener Çeşmesi' and nav['route'] > 0
+            assert 0 < nav['mapBlocks'] < nav['totalBlocks']
+            page.locator('#clearPin').click()
+            assert state()['marker'] is None
+            page.locator('#world [data-close]').click()
+            report['exploration'] = {'named_route': True, 'map_bounds_drawn': nav['mapBlocks'], 'active_bounds': nav['totalBlocks']}
             assert not report['errors'], report['errors']
             report['passed'] = True
         finally:
