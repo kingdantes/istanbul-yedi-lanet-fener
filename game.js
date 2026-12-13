@@ -17,13 +17,14 @@ import plaster from './mat2.jpg'
 import silk from './mat3.jpg'
 import clouds from './fener-gece.webp'
 import quayAshlarURL27 from './rihtim-kesme-tas.webp'
+import halicTileURL30 from './halic-kiremit.webp'
 const $=id=>document.getElementById(id), V=T.Vector3,pi=Math.PI,{sin,cos,max,min,abs}=Math
 const start=performance.now()
 async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
 view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 const nightRotation24=1.34;
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=nightRotation24
@@ -39,7 +40,7 @@ function tile(t,n){let a=t.clone();a.repeat.set(n,n);a.needsUpdate=true;return a
 const paving=tile(basalt,19),ground=mat(0xa8a9ab,paving,.35),oak=mat(0x8c7368,wood),beam=mat(0x523f39,wood),wall=mat(0xc2b9aa,lime),moss=mat(0x657364,lime),brick=mat(0x865450,lime),base=mat(0x666972,rock),red=mat(0xb88775,cloth),iron=mat(0x202433),roof=mat(0x424859,wood),gold=mat(0xc78c42,null,.32),glass=mat(0x263648,null,.18),fire=new T.MeshBasicMaterial({color:0xffdd94}),lit=new T.MeshBasicMaterial({color:0xe69953}),sea=mat(0x2a5567,null,.19)
 ground.bumpMap=paving;ground.bumpScale=.031;sea.bumpMap=tile(rock,16);sea.bumpScale=.075;sea.bumpMap.repeat.set(9,48);sea.color.set(0x193748)
 sea.envMap=sky;sea.envMapRotation.y=nightRotation24;sea.envMapIntensity=.72;sea.roughness=.21;sea.metalness=.52
-ground.envMap=sky;ground.envMapRotation.y=nightRotation24;ground.envMapIntensity=.18
+ground.envMap=sky;ground.envMapRotation.y=nightRotation24;ground.envMapIntensity=.105
 let wave={value:0}
 let wetness={value:1},windClock={value:0}
 const climates={rain:[.0094,1,1,1.92,1],mist:[.024,.34,.52,1.06,.86],breeze:[.007,.52,0,2.42,1.12],storm:[.014,1.82,1,1.32,.80]}
@@ -100,8 +101,8 @@ ring=(1.-smoothstep(.005,.026,abs(rangeD-age*.27)))*(1.-age)*rainfall*step(.48,i
 }
 float pool=.5+.23*sin(cell.x*.36+sin(cell.y*.77))+.22*cos(cell.y*.58+cell.x*.43);
 pool+=.085*sin(cell.x*1.27+cell.y*.71)*cos(cell.y*1.14);
-float sheen=smoothstep(.48,.8,pool);
-roughnessFactor=mix(.64,mix(.52,.205,sheen),drizzle)+ring*.16;
+float sheen=smoothstep(.48,.85,pool);
+roughnessFactor=mix(.77,mix(.58,.365,sheen),drizzle)+ring*.16;
 `).replace('#include <normal_fragment_maps>',`
 #include <normal_fragment_maps>
 normal=normalize(normal+vec3(rel.x,rel.y,0.)*ring*.39);
@@ -369,7 +370,7 @@ for(let i=-5;i<=5;i+=2)for(let y of [3,8]){box(a,lit,i*2,y,11.76,.8,1.7,.12);bal
 let lastCull=new V(999,999,999),lastLOD=-1;
 const fruit=new T.IcosahedronGeometry(1,0)
 let chunks=new Map(),blocks=[],lamps=[],cx,cz,quality=2
-const terrace=mat(0x95877a,tile(rock,13),.34);terrace.bumpMap=terrace.map;terrace.bumpScale=.055;terrace.envMap=sky;terrace.envMapIntensity=.27
+const terrace=mat(0x95877a,tile(rock,13),.54);terrace.bumpMap=terrace.map;terrace.bumpScale=.055;terrace.envMap=sky;terrace.envMapRotation.y=nightRotation24;terrace.envMapIntensity=.105;terrace.onBeforeCompile=ground.onBeforeCompile
 // One profile for rendered treads, ankle targets, movement, navigation and camera.
 const garden29={west:40,east:94,lo:46,hi:82,rise:.18,tread:.5,steps:12,half:2.5,top:2.16,roof:6.89,radius:6.30};
 const gardenVista29={name:'Servili Seyir Terası',to:[64,-13.25]};
@@ -801,8 +802,9 @@ mirror.rotation.x=-pi/2
 mirror.position.set(0,-.658,-64)
 const wm=mirror.material
 wm.uniforms.seconds=wave
+wm.uniforms.airWet30=precipitation
 wm.vertexShader='varying vec3 surface;\n'+wm.vertexShader.replace('vUv =','surface=(modelMatrix*vec4(position,1.)).xyz;vUv =')
-wm.fragmentShader='uniform float seconds; varying vec3 surface;\n'+wm.fragmentShader.replace(/vec4 base = texture2DProj[^;]+;\s*gl_FragColor[^;]+;/,`
+wm.fragmentShader='uniform float seconds,airWet30; varying vec3 surface;\n'+wm.fragmentShader.replace(/vec4 base = texture2DProj[^;]+;\s*gl_FragColor[^;]+;/,`
 vec2 p=surface.xz;
 float t=seconds;
 float a=sin(p.y*7.3+t*1.8+sin(p.x*2.5+t))*.54+sin(dot(p,vec2(2.8,13.2))-t*2.1)*.25;
@@ -811,13 +813,14 @@ float c=cos(p.x*4.1+p.y*1.9+t);
 vec2 uv=vUv.xy/vUv.w+vec2(.003*c+.001*a,.024*(a+b));
 vec3 reflectColor=texture2D(tDiffuse,clamp(uv,vec2(.003),vec2(.997))).rgb;
 float grazing=pow(1.-clamp(normalize(cameraPosition-surface).y,0.,1.),3.);
-vec3 body=vec3(.008,.036,.052)*(1.+a*.33);
-vec3 waterColor=mix(body,reflectColor, .23+.53*grazing);
-waterColor+=vec3(.21,.34,.42)*pow(max(0.,a+b),9.);
+vec3 body=vec3(.009,.027,.041)*(1.+a*.29);
+float swell=.83+.17*cos(p.y*16.+t*4.4+sin(p.x*8.));
+vec3 waterColor=mix(body,reflectColor*swell,.19+.52*grazing);
+waterColor+=vec3(.09,.15,.19)*pow(max(0.,a+b),9.)*(.64+.28*airWet30);
 gl_FragColor=vec4(waterColor,1.);`)
 scene.add(mirror)
 const reflectNow=mirror.onBeforeRender
-let reflectedAt=-10,reflectedPos=new V(999,0,999),reflectedDir=new T.Quaternion()
+let reflectionUpdates30=0,reflectedAt=-10,reflectedPos=new V(999,0,999),reflectedDir=new T.Quaternion()
 mirror.onBeforeRender=function(renderer,world,eye){
 if(eye!==cam)return
 let t=wave.value
@@ -825,7 +828,7 @@ if(quality===2&&(t-reflectedAt<.085||t-reflectedAt<.24&&eye.position.distanceToS
 reflectedAt=t;reflectedPos.copy(eye.position);reflectedDir.copy(eye.quaternion)
 let wet=rain.visible
 rain.visible=false
-try{reflectNow.call(this,renderer,world,eye)}finally{rain.visible=wet}
+try{reflectNow.call(this,renderer,world,eye);reflectionUpdates30++}finally{rain.visible=wet}
 }
 function loftHull(){
 let vertices=[],uv=[],indices=[]
@@ -1002,7 +1005,7 @@ function eastQuay(p,bounds,ls){
  }
  box(p,beam,64,4.33,-60.5,11.86,.28,11.86).userData.cover=true
  box(p,brick,64,4.56,-60.5,12.18,.19,12.18)
- mesh(p,hip,roof,64,5.45,-60.5,8.83,1.72,8.83)
+ mesh(p,hip,dockTile30,64,5.45,-60.5,8.83,1.72,8.83)
  mesh(p,cyl,wall,64,6.42,-60.5,2.54,.32,2.54)
  mesh(p,fine,roof,64,6.55,-60.5,2.48,1.81,2.48)
  mesh(p,cone,gold,64,8.62,-60.5,.16,1.41,.16)
@@ -1471,6 +1474,8 @@ const pavilionRoof23=(()=>{
  g.computeVertexNormals();
  return g;
 })();
+const dockTile30=mat(0x928581,tile(halicTiles30,2.9),.76);
+dockTile30.bumpMap=dockTile30.map;dockTile30.bumpScale=.048;
 const pavilionClay23=mat(0x66514d,tile(rock,2),.79);
 pavilionClay23.bumpMap=pavilionClay23.map;pavilionClay23.bumpScale=.022;
 function selviCourt18(p,bounds,lights,kit){
@@ -2205,32 +2210,88 @@ $('portrait').onclick=togglePortrait
 let keys={},yaw=0,pitch=.093,dist=4.2,vel=new V(),aim=new V(),pos=hero.position,joy=[0,0],drag,run=false
 function reset(){for(let l of limbs)l.down=false;for(let r of rings)r.age=1;exitPortrait();clearShoulder=shoulder=lateral=0;forward=1;turnLean=phase=0;pos.set(0,0,11);yaw=0;hero.rotation.y=0;pitch=.093;aim.copy(pos);aim.y=1.44;vel.setScalar(0);stream(0,14)}
 const far=group(scene);
-const skylineMasonry24=mat(0x657284,lime,.83);
-const farTerrace24=group(far,18,6.4,-112);
+const skylineMasonry24=mat(0x737989,quayAshlar27,.89);
+const skylinePlaster30=mat(0x928278,lime,.88);
+const skylineTimber30=mat(0x71606a,wood,.86);
+const skylineShutter30=mat(0x464c53,null,.89);
+const skylineLead30=mat(0x596776,null,.79);
+const skylineRoof30=mat(0x887268,tile(halicTiles30,2),.85);
+skylineRoof30.bumpMap=skylineRoof30.map;skylineRoof30.bumpScale=.055;
+const skylineGlow30=new T.MeshBasicMaterial({color:0xd89058});
+const skylineGlowAmber30=new T.MeshBasicMaterial({color:0xe5a255});
+skylineGlow30.color.multiplyScalar(1.65);skylineGlowAmber30.color.multiplyScalar(1.55);
+const arch30=new T.Shape();arch30.moveTo(-.5,0);arch30.lineTo(.5,0);arch30.lineTo(.5,.57);
+arch30.quadraticCurveTo(.5,.81,0,1);arch30.quadraticCurveTo(-.5,.81,-.5,.57);arch30.closePath();
+const skylineArch30=new T.ShapeGeometry(arch30,5);
+const noise30=(i,salt)=>.5+.5*sin(i*17.37+salt*34.71);
+function distantHouse30(x,y,z,w,h,d,k){
+ const a=group(far,x,y,z),front=d/2,style=((k%4)+4)%4;
+ box(a,style===2?skylineTimber30:style===1?skylinePlaster30:skylineMasonry24,0,h/2,0,w,h,d);
+ if(style===2||style===0){
+  box(a,style===2?skylineTimber30:skylinePlaster30,0,h*.73,front+.18,w*.91,h*.43,.54);
+  box(a,skylineShutter30,0,h*.51,front+.27,w*.95,.21,.64);
+ }
+ const face=front+(style===2||style===0?.47:.026);
+ mesh(a,hip,skylineRoof30,0,h+.51,0,(w+.70)*.706,1.08,(d+.72)*.706);
+ if(style===3||style===1)box(a,skylineMasonry24,w*.23,h+.99,-.64,.52,1.41,.65);
+ for(let j=0;j<(w>6.4?3:2);j++){
+  const n=w>6.4?3:2,px=(j-(n-1)/2)*w*.26,warm=noise30(k+13*j,3)>.33;
+  const m=warm?(style===0?skylineGlowAmber30:skylineGlow30):skylineShutter30;
+  box(a,skylineShutter30,px,h-.93,face,.86,1.35,.16);
+  mesh(a,skylineArch30,m,px,h-1.47,face+.085,.61,1.04,1);
+  if(style===2)box(a,skylineTimber30,px,h-.99,face+.105,.09,.99,.06);
+ }
+ if(style===3)mesh(a,skylineArch30,skylineShutter30,-w*.19,.07,front+.028,.83,1.80,1);
+}
+const farTerrace24=group(far,18,6.4,-122);
 mosque(farTerrace24,0,0);
-box(far,skylineMasonry24,18,3.05,-112,31,6.1,23);
-box(far,base,0,-.6,-120,480,1.2,48);
-// Staggered masses and lit points behind the quay read as two streets climbing a hill.
-for(let i=-14;i<=14;i++){
- const x=i*9.1+1.6*sin(i*2.1),z=-132-10*cos(i*.6);
- const terrace=4.3+8.5*Math.exp(-(((x-25)/64)**2)),h=3.2+4.1*(.5+.5*cos(i*2.43)),w=4.9+2.6*(.5+.5*sin(i*3.13));
- box(far,skylineMasonry24,x,(terrace+h)/2,z,w,terrace+h,5.4);
- mesh(far,hip,roof,x,terrace+h+.52,z,w*.65,1.25,4.42);
- if(i%3!==1)box(far,i%4===0?glass:lit,x+.84,terrace+h-1.03,z+2.73,.58,1.08,.07);
+box(far,skylineMasonry24,18,2.7,-122,31,5.4,22);
+box(far,base,0,-.55,-126,480,1.1,48);
+// Three authored depth bands; the front row is discontinuous masonry, not a flat backdrop.
+for(let i=-15;i<=15;i++){
+ const x=i*8.75+1.9*sin(i*1.36),y=4.1+6.8*Math.exp(-(((x-24)/66)**2)),z=-144-8*noise30(i,5);
+ const w=4.95+2.24*noise30(i,1),h=3.2+4.9*noise30(i,3);
+ box(far,skylineMasonry24,x,y*.5,z,w+.55,y,7.1);
+ distantHouse30(x,y,z,w,h,6.3,i);
 }
-for(let [x,z,h] of [[-39,-124,16],[-47,-130,13],[50,-133,18],[72,-146,17]]){
- mesh(far,cyl,skylineMasonry24,x,h/2,z,1.75,h,1.75);
- mesh(far,cyl,base,x,h-.44,z,2.02,.82,2.02);
- mesh(far,cone,roof,x,h+2.4,z,1.96,5.2,1.96);
- box(far,lit,x,h-2.15,z+1.76,.38,.81,.06);
+for(let i=-16;i<=16;i++){
+ const x=i*8.12+1.74*sin(i*1.11),z=-116-3.4*noise30(i,2);
+ if(abs(x-18)<18&&i%2===0||i%6===4)continue;
+ const y=1.25+2.5*noise30(i,6),w=4.75+2.7*noise30(i,1),h=4.05+4.4*noise30(i,11);
+ box(far,skylineMasonry24,x,y/2,z,w+.4,y,6.8);
+ distantHouse30(x,y,z,w,h,6.65,i+70);
 }
-for(let i=-24;i<=24;i++)if(abs(i)>3){
-let h=5+rand()*9;box(far,wall,i*6,h/2,-103,6,h,9);mesh(far,hip,roof,i*6,h+.8,-103,5,1.7,7)
-for(let j=-1;j<=1;j++)box(far,rand()>.5?lit:glass,i*6+j*1.55,h-1.6,-98.4,.78,1.6,.15)}
-for(let x of [-51,-32,-27,-19,-16,25,27,38,40,54,59]){
-cypress(far,x,-.65,-97,8+rand()*8,0)}
+for(let i=-16;i<=16;i++){
+ const x=i*8.15+.73*sin(i*2.22),z=-104-2.66*noise30(i,8),h=2.4+2.15*noise30(i,5);
+ if(i%7===-3||i%7===2)continue;
+ box(far,skylineMasonry24,x,h*.5,z,7.5,h,5.2);
+ box(far,skylineLead30,x,h+.09,z,7.65,.19,5.42);
+ if(i%3===0){
+  mesh(far,skylineArch30,skylineShutter30,x,.28,z+2.611,2.35,h-.54,1);
+  if(i%2===0)mesh(far,skylineArch30,skylineGlow30,x+.09,.81,z+2.621,.67,1.18,1);
+ }
+ if(i%2!==0)distantHouse30(x+.37,h,z-1.48,5.2,3.3+2.5*noise30(i,4),4.8,i+35);
+}
+for(let [x,z,h,k] of [[-40,-121,14,0],[-49,-134,13,1],[50,-135,17,0],[74,-133,23,1]]){
+ const radius=k?2.24:1.66;
+ mesh(far,cyl,skylineMasonry24,x,h/2,z,radius,h,radius);
+ mesh(far,cyl,skylineMasonry24,x,h-1.24,z,radius+.25,.82,radius+.25);
+ mesh(far,cyl,skylinePlaster30,x,h-.30,z,radius+.07,1.6,radius+.07);
+ mesh(far,cone,skylineLead30,x,h+2.85,z,radius+.31,5.7,radius+.31);
+ for(let j=-1;j<=1;j++)mesh(far,skylineArch30,skylineGlowAmber30,x+j*.73,h-2.2,z+Math.sqrt(radius**2-(j*.73)**2)+.025,.37,.84,1);
+}
+for(const [i,x,z] of [[1,-53,-106],[2,-39,-100],[3,-28,-109],[4,-23,-111],[5,-16,-112],[6,25,-106],[7,31,-118],[8,40,-115],[9,48,-108],[10,57,-114],[11,60,-106],[12,81,-121],[13,88,-111]]){
+ cypress(far,x,0,z,7.3+5.6*noise30(i,3),0);
+}
 batch(far)
 far.children.forEach(o=>o.castShadow=false)
+// A horizontal separating plane rejects only when the *entire* coast is behind
+// the camera, so the overview does not pop at a fixed yaw threshold.
+function skylineVisible30(x,z,a){
+ if(z>128||abs(x)>=310)return false;
+ const fx=-sin(a),fz=-cos(a);
+ return -x*fx+(-124-z)*fz+250*abs(fx)+42*abs(fz)>0;
+}
 reset()
 let adaptScale=1,renderSamples=[],lastAdjust=0
 function adapt(ms,now){
@@ -2663,7 +2724,7 @@ part.castShadow=range<21&&part.geometry!==sail
 }
 }else if(o.isSprite)o.visible=o.position.distanceToSquared(pos)<900
 }
-far.visible=pos.z<68&&Math.abs(pos.x)<260&&Math.cos(yaw)>-.68
+far.visible=skylineVisible30(cam.position.x,cam.position.z,yaw)
 mirror.position.x=cx*64
 mirror.visible=quality>=2&&cam.position.z< -12&&cam.position.y>-.5
 if(route.length){
@@ -2809,6 +2870,10 @@ stream(0,106);
 checks.selviCati23=chunks.get('0,2').p.children.some(o=>o.geometry===pavilionRoof23&&o.count===2)&&free(13,128)&&shelter(13,128)>3;
 checks.cephe21=chunks.get('1,2').p.children.some(o=>o.geometry===recess21&&o.count===6);
 checks.aksham24=scene.background===sky&&scene.backgroundRotation.y===nightRotation24&&far.children.some(o=>o.material===skylineMasonry24&&o.count>24);
+checks.halicCati30=skylineRoof30.map.image.width>=384&&far.children.some(o=>o.isInstancedMesh&&o.material===skylineRoof30&&o.count>58);
+checks.halicCephe30=far.children.length<32&&far.children.every(o=>o.isInstancedMesh&&!o.castShadow)&&far.children.some(o=>o.geometry===skylineArch30&&o.material===skylineGlow30&&o.count>=48);
+checks.halicBakis30=skylineVisible30(64,-9,0)&&skylineVisible30(64,-9,-pi/2)&&!skylineVisible30(64,-9,pi)&&!skylineVisible30(0,131,0);
+checks.halicYagmur30=wm.uniforms.airWet30===precipitation&&ground.envMapIntensity===.105&&courtStone21.envMapIntensity===.105&&terrace.onBeforeCompile===ground.onBeforeCompile;
 checks.fenerAsma24=(()=>{stream(0,11);const c=chunks.get('0,0');return c.p.children.some(o=>o.geometry===ivyAutumn24&&o.count===20)&&c.p.children.some(o=>o.geometry===windowLattice24&&o.count>=4)&&free(0,11)})();
 stream(0,106);
 checks.cesmeSokak25=(()=>{
@@ -2831,6 +2896,7 @@ reset();
 checks.kopru=Array.from({length:121},(_,i)=>free(49+i*.25,-60.5)).every(Boolean)
 checks.doguYol=[49,79].every(x=>Array.from({length:121},(_,i)=>free(x,-31-i*.25)).every(Boolean))
 checks.doguSu=!free(64,-50)&&!free(64,-67)&&!free(44,-42)&&!free(56,-56)
+checks.doguKiremit30=chunks.get('1,-1').p.children.some(o=>o.geometry===hip&&o.material===dockTile30);
 checks.doguCati=shelter(64,-60.5)>4&&!cameraPoint(64,4.1,-60)&&cameraPoint(64,2,-60)
 checks.doguRota=validRoute([49,-41],[64,-60.5],true)&&validRoute([64,-60.5],[79,-33],true)
 checks.doguTekne=chunks.get('1,-1').p.children.filter(o=>o.userData.float).length===2
@@ -2877,7 +2943,7 @@ checks.deckYagmur26=(()=>{
  return open&&isolated;
 })();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
