@@ -126,8 +126,10 @@ try:
             assert state()['marker'] is None
             page.locator('#destination').select_option('Rıhtım Seyirliği')
             assert state()['routeName'] == 'Rıhtım Seyirliği' and state()['route'] >= 1
+            page.locator('#destination').select_option('Balat Geçidi')
+            assert state()['routeName'] == 'Balat Geçidi' and state()['route'] >= 1
             page.locator('#world [data-close]').click()
-            report['exploration'] = {'named_route': True, 'promenade_route': True, 'map_bounds_drawn': nav['mapBlocks'], 'active_bounds': nav['totalBlocks']}
+            report['exploration'] = {'named_route': True, 'promenade_route': True, 'balat_passage_route': True, 'map_bounds_drawn': nav['mapBlocks'], 'active_bounds': nav['totalBlocks']}
             page.locator('#prefs').click()
             page.locator('#east').click()
             page.locator('#map').click()

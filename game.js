@@ -1511,12 +1511,93 @@ function promenade27(p,bounds,ls,i){
  const portal=mesh(p,arcade,quayAshlarMat27,x,1.06,z-1.72,1.75,.49,.82);
  portal.userData.cover=true;
 }
+// Shared arch dimensions for the visible voussoirs, vault, collision and map.
+const balatGate28=Object.freeze({name:'Balat Geçidi',x:-31.2,z:0,to:[-31.2,0],rx:2.04,ry:1.44,spring:1.84,half:2.12,roof:4.05});
+const gateStone28=mat(0xa09688,quayAshlar27,.84);
+const gateDry28=mat(0x898781,paving,.65);
+gateDry28.bumpMap=paving;gateDry28.bumpScale=.022;
+function balatCeiling28(z){
+ const u=abs(z-balatGate28.z)/balatGate28.rx;
+ return balatGate28.spring+balatGate28.ry*Math.sqrt(max(0,1-u*u));
+}
+function balatFootprint28(x,z){
+ return abs(x-balatGate28.x)<=balatGate28.half&&abs(z-balatGate28.z)<=balatGate28.rx+.39;
+}
+const balatVoussoirs28=(()=>{
+ const {rx,ry,spring,half}=balatGate28;
+ const segments=13,ordinary=[],key=[];
+ for(let i=0;i<segments;i++){
+  const a0=i*pi/segments+.006,a1=(i+1)*pi/segments-.006;
+  const s=new T.Shape();
+  for(let n=0;n<=4;n++){
+   const a=T.MathUtils.lerp(a0,a1,n/4),x=rx*cos(a),y=spring+ry*sin(a);
+   if(n===0)s.moveTo(x,y);else s.lineTo(x,y);
+  }
+  for(let n=4;n>=0;n--){
+   const a=T.MathUtils.lerp(a0,a1,n/4);
+   s.lineTo((rx+.34)*cos(a),spring+(ry+(i===6?.46:.34))*sin(a));
+  }
+  s.closePath();
+  const g=new T.ExtrudeGeometry(s,{depth:.29,bevelEnabled:true,bevelSize:.015,bevelThickness:.014,bevelSegments:1,curveSegments:4});
+  const bucket=i===6?key:ordinary;
+  bucket.push(g.clone().translate(0,0,half-.27));bucket.push(g.translate(0,0,-half));
+ }
+ const result=[ordinary,key].map(a=>{const g=mergeGeometries(a);a.forEach(p=>p.dispose());return g;});
+ return result;
+})();
+const balatVault28=(()=>{
+ const {rx,ry,spring,half}=balatGate28;
+ const n=32,m=5,g=new T.PlaneGeometry(1,1,n,m);
+ const pos=g.attributes.position,uv=g.attributes.uv;
+ for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+  const angle=pi*i/n,z=-half+2*half*j/m,k=j*(n+1)+i;
+  pos.setXYZ(k,rx*cos(angle),spring+ry*sin(angle),z);
+  uv.setXY(k,angle*.83,z*.79);
+ }
+ g.computeVertexNormals();g.computeBoundingBox();
+ return g;
+})();
+const vaultStone28=gateStone28.clone();vaultStone28.side=T.DoubleSide;
+function balatPassage28(p,bounds,lights){
+ const {x,z,half,rx}=balatGate28,b=group(p,x,0,z);
+ b.rotation.y=pi/2;
+ // Split the wet approach from the drier covered deck, keeping the roadway flat.
+ pave21(p,x,z,2*half,4.07,.017).material=gateDry28;
+ for(const d of [-1,1]){
+  pave21(p,x+d*3.08,z,1.92,4.08,.012);
+  const q=d*2.34;
+  box(b,quayAshlarMat27,q,1.08,0,.62,2.16,4.28);
+  box(b,capstone27,q,.15,0,.72,.30,4.35);
+  box(b,capstone27,q,1.77,0,.73,.15,4.32);
+  bounds.push([x,z-q,2.16,.35,3.88]);
+  for(const e of [-1,1]){
+   const zz=e*1.92;
+   box(b,ceramic,q,1.45,zz+e*.25,.39,.56,.047);
+   lamp(b,d*2.15,2.24,zz);
+   const v=new V(x+zz,2.24,z-d*2.15);v.power25=.62;lights.push(v);
+   box(b,beam,d*2.28,2.61,zz,.12,.10,.41);
+  }
+ }
+ mesh(b,balatVoussoirs28[0],gateStone28,0,0,0);
+ mesh(b,balatVoussoirs28[1],capstone27,0,0,0);
+ mesh(b,balatVault28,vaultStone28,0,0,0);
+ const lintel=box(b,quayAshlarMat27,0,3.78,0,5.38,.38,4.32);
+ lintel.userData.cover=true;
+ box(b,capstone27,0,4.015,0,5.63,.13,4.52);
+ // Narrow verge details, kept outside the camera and walking aperture.
+ for(const d of [-1,1]){
+  const px=x+d*2.97,pz=z+d*2.34;
+  mesh(p,quayPillar27,quayAshlarMat27,px,0,pz);
+  bounds.push([px,pz,.25,.26,.82]);
+ }
+}
 function chunk(i,j){
 let p=new T.Group(),bounds=[],ls=[],x=i*64,z=j*64
 seed=(i*48109+j*71239+545)>>>0
 let water=j===-1,city=abs(i)<=3&&j>=0&&j<=3
 mesh(p,plane,water?sea:city?ground:moss,x,water?-.68:0,z,64,1,64)
 if(j===0&&(i===0||i===1))promenade27(p,bounds,ls,i);
+if(i===0&&j===0)balatPassage28(p,bounds,ls);
 
 if(j===-2)for(let k=0;k<15;k++){let h=4+rand()*9;box(p,wall,x+rand()*62-31,h/2,-134+rand()*31,6,h,7)}
 if(water){
@@ -2242,6 +2323,8 @@ if(!big||local){
 g.fillStyle='#77adab';g.fillRect(fountain25.x+.15,fountain25.z-.75,1.04,1.5);
 g.fillStyle='#9d8c72';g.fillRect(shoreWalk27.x0,shoreWalk27.z0,shoreWalk27.x1-shoreWalk27.x0,shoreWalk27.z1-shoreWalk27.z0);
 for(const [a,b] of shoreWalk27.rail){g.fillStyle='#c7b089';g.fillRect(a,-31.3,b-a,.5)}
+g.fillStyle='#b69d76';g.fillRect(balatGate28.x-balatGate28.half,-2.7,2*balatGate28.half,5.4);
+g.fillStyle='#152a2a';g.fillRect(balatGate28.x-balatGate28.half,-1.73,2*balatGate28.half,3.46);
 g.fillStyle='#be9963'
 for(let i=cx-1;i<=cx+1;i++)if(i!==1)for(let sign of [-1,1])g.fillRect(i*64+sign*15-2.5,-46,5,14)
 g.fillRect(-17.5,-50,35,3.8)
@@ -2253,8 +2336,8 @@ if(local){
 if(!marker){g.lineWidth=.48;g.strokeStyle='#ead2a4';g.setLineDash([1,1])
 g.beginPath();g.moveTo(0,14);g.lineTo(0,-29);g.lineTo(15,-29);g.lineTo(15,-48);g.lineTo(-15,-48);g.lineTo(-15,-29);g.moveTo(0,0);g.lineTo(64,0);g.moveTo(0,0);g.lineTo(-58,0);g.lineTo(-58,-6);g.lineTo(-64,-6);g.lineTo(-64,-29);g.moveTo(0,14);g.lineTo(0,92);g.stroke();g.setLineDash([])}
 labels=[]
-const doors={[fountain25.name]:fountain25.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],'Merdiven':[43,0],'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
-for(let [title,x,z] of [[fountain25.name,8,2],[shoreWalk27.name,35,-23],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],['Merdiven',42,7],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
+const doors={[balatGate28.name]:balatGate28.to,[fountain25.name]:fountain25.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],'Merdiven':[43,0],'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
+for(let [title,x,z] of [[fountain25.name,8,2],[shoreWalk27.name,35,-23],[balatGate28.name,-31.2,-3.2],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],['Merdiven',42,7],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
 if(abs(x-pos.x)>68.9||abs(z-pos.z)>68.9)continue
 g.font='5.1px Georgia';g.textAlign='center';g.fillStyle='#09131dee';let w=g.measureText(title).width+2;let spanX=68-w/2;x=max(pos.x-spanX,min(pos.x+spanX,x));z=max(pos.z-62,min(pos.z+66,z));if(doors[title])labels.push({name:title,x,z,w,to:doors[title]});g.fillRect(x-w/2,z-5,w,6.6);g.fillStyle='#ffdfac';g.fillStyle=doors[title]?'#9cebdc':'#ffdfac';g.fillText(title,x,z)}
 }}
@@ -2351,6 +2434,7 @@ function clearView(x,y,z,angle){
  return !overhead(x+u,z+v,y+.36)&&!overhead(x-u,z-v,y+.36)
 }
 function cameraPoint(x,y,z){
+ if(balatFootprint28(x,z)&&y>=balatCeiling28(z)-.10&&y<=balatGate28.roof+.14)return false;
 if(abs(x-64)<6.21&&abs(z+60.5)<6.21&&y>3.96&&y<6.45)return false
 if(gateRoof(x,z,y))return false
 if(y>1.7&&overhead(x,z,y))return false
@@ -2481,7 +2565,7 @@ if(route.length){
 r.render(scene,cam);renderedFrames22++
 adapt(ms,now);frames.push(ms);if(frames.length>240)frames.shift()
 if(now-stamp>220){
-stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
+stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-balatGate28.x)<4.8&&abs(pos.z)<4.2?balatGate28.name:abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
 if(!$('stats').hidden){let sorted=[...frames].sort((a,b)=>b-a),avg=frames.reduce((a,b)=>a+b)/frames.length
 $('stats').textContent=[(1000/avg).toFixed(1)+' FPS · '+view.width+'×'+view.height+' · '+avg.toFixed(1)+' ms · %1 '+(1000/sorted[Math.floor(sorted.length*.01)]).toFixed(1)+' FPS',chunks.size+' aktif · '+reserve.size+' yedek · '+reused+' tekrar · '+r.info.render.calls+' çizim · '+r.info.render.triangles+' üçgen',loadTime+' ms hazırlık · '+frames.filter(f=>f>50).length+'/'+frames.length+' kare >50ms',performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB JS':''].join('\n')}}
 requestAnimationFrame(tick)}
@@ -2661,6 +2745,16 @@ checks.varisPayi27=(()=>{
  pos.x+=1.1;guideRoute();const left=!routeArrived27&&route.length>0;
  clearRoute25();reset();return arrived&&retained&&left;
 })();
+checks.balatAciklik28=validRoute([0,0],balatGate28.to)&&validRoute(balatGate28.to,[-58,0])
+ &&free(-31.2,0)&&!free(-31.2,2.28)&&cameraPoint(-31.2,2.8,0)&&!cameraPoint(-31.2,3.21,0);
+checks.balatKuru28=(()=>{
+ const {x,z}=balatGate28,before=rainIndex;
+ rainHit(x,z,0);
+ return shelter(x,z)>3.9&&rainIndex===before&&shelter(x+4.4,z)===0;
+})();
+checks.balatGeometri28=chunks.get('0,0').p.children.some(o=>o.geometry===balatVault28)
+ &&chunks.get('0,0').p.children.some(o=>o.geometry===balatVoussoirs28[0])
+ &&chunks.get('0,0').p.children.some(o=>o.geometry===balatVoussoirs28[1]);
 checks.deckYagmur26=(()=>{
  const before=rainIndex;
  rainHit(49,-48,0);
@@ -2671,14 +2765,14 @@ checks.deckYagmur26=(()=>{
  return open&&isolated;
 })();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
 $('hazire').onclick=()=>{reset();pos.set(-64,0,106);aim.set(-64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(-64,106);closeGameDialog22($('options'))};
 $('hamam').onclick=()=>{reset();pos.set(64,0,106);aim.set(64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(64,106);closeGameDialog22($('options'))};
 for(const id of ['east','pier','han','water','gate','bazaar','slope','garden','home','selvi','hazire','hamam']){const el=$(id),jump=el.onclick;el.onclick=()=>{clearRoute25();jump();draw(false)}};
-const sites17={...eastLandmarks26,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
+const sites17={...eastLandmarks26,[balatGate28.name]:balatGate28.to,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
 $('destination').onchange=()=>{let point=sites17[$('destination').value];if(point){localMap=true;chooseTarget(...point,$('destination').value);draw(true);draw(false)}$('destination').selectedIndex=0};
 $('map').tabIndex=0;$('map').setAttribute('role','button');$('map').setAttribute('aria-label','Yakın çevre haritasını aç');$('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('map').onclick()}});
 function stopInput17(){stickOwner20=null;dashOwner21=null;keys={};joy=[0,0];run=false;vel.setScalar(0);pointers.clear();stick.firstChild.style.transform=''}
