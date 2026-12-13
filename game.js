@@ -122,7 +122,7 @@ p.updateMatrixWorld(true);let sets=new Map()
 p.traverse(o=>{if(!o.isMesh)return;let k=o.geometry.uuid+o.material.uuid;if(!sets.has(k))sets.set(k,[]);sets.get(k).push(o)})
 p.clear();for(let arr of sets.values()){let a=arr[0],geometry=a.geometry
 if((geometry===cyl||geometry===cone)&&arr.every(o=>o.scale.x<.46&&o.scale.z<.46))geometry=geometry===cyl?slimCylinder:slimCone
-let b=new T.InstancedMesh(geometry,a.material,arr.length);arr.forEach((o,i)=>b.setMatrixAt(i,o.matrixWorld));b.receiveShadow=true;b.castShadow=a.geometry!==plane&&a.material!==fire&&a.geometry!==sphere;if(arr.length>8){
+let b=new T.InstancedMesh(geometry,a.material,arr.length);arr.forEach((o,i)=>b.setMatrixAt(i,o.matrixWorld));b.receiveShadow=true;b.castShadow=a.geometry!==plane&&!a.geometry.userData.paving21&&a.material!==fire&&a.geometry!==sphere;if(arr.length>8){
 b.userData.source=b.instanceMatrix.array.slice()
 b.userData.limits=arr.map(o=>{
 let size=Math.max(...o.scale.toArray())
@@ -981,7 +981,7 @@ function gateRoof(x,z,y=null){
 function pave21(p,x,z,w,d,y){
  const geo=new T.PlaneGeometry(w,d).rotateX(-pi/2), a=geo.attributes.position, uv=geo.attributes.uv;
  for(let k=0;k<a.count;k++)uv.setXY(k,(x+a.getX(k))/64+.5,.5-(z+a.getZ(k))/64);
- uv.needsUpdate=true;
+ uv.needsUpdate=true;geo.userData.paving21=true;
  p.userData.privateGeometry=(p.userData.privateGeometry||[]).concat(geo);
  return mesh(p,geo,courtStone21,x,y,z);
 }
@@ -1005,7 +1005,7 @@ function hamam20(p,bounds,lights,kit){
  const floor=(m,x,z,w,d)=>m===base?pave21(p,x,z,w,d,.071):box(p,m,x,.035,z,w,.07,d);
  function solid(m,x,z,w,d,h){box(p,m,x,h/2,z,w,h,d);bounds.push([x,z,w/2,d/2,h])}
  function lantern(x,z){solid(iron,x,z,.16,.16,2.2);lamp(p,x,2.45,z);lights.push(new V(x,2.45,z))}
- floor(base,X,Z,63.8,7);floor(base,X,Z,7,63.8);
+ floor(base,X,Z,63.8,7);for(const side of [-1,1])floor(base,X,Z+side*17.7,7,28.4);
  // Outer boundary broken at each street axis; capped masonry and entrance pilasters.
  for(const a of [-1,1])for(const b of [-1,1]){
   solid(base,X+b*17,Z+a*28,20,.72,1.5);box(p,wall,X+b*17,1.56,Z+a*28,20.2,.18,.96);
@@ -1067,7 +1067,7 @@ function hazire19(p,bounds,lights,kit){
   sh.closePath();const g=new Extrude(sh,{depth:.13,curveSegments:9,bevelEnabled:true,bevelThickness:.018,bevelSize:.018,bevelSegments:1});g.translate(0,0,-.065);stones.push(g);
  }
  p.userData.privateGeometry=(p.userData.privateGeometry||[]).concat(stones);
- floor(base,X,Z,7,63.8);floor(base,X,Z,63.8,7);
+ floor(base,X,Z,63.8,7);for(const side of [-1,1])floor(base,X,Z+side*17.7,7,28.4);
  for(const sign of [-1,1]){
   for(const q of [-1,1]){
    solid(base,X+q*17,Z+sign*28,20,.75,1.65);box(p,wall,X+q*17,1.69,Z+sign*28,20.2,.17,.98);
@@ -1123,7 +1123,7 @@ function selviCourt18(p,bounds,lights,kit){
  function lantern(x,z){mesh(p,cyl,iron,x,1.09,z,.085,2.18,.085);lamp(p,x,2.34,z);lights.push(new V(x,2.34,z));bounds.push([x,z,.16,.16,2.65])}
  function tree(x,z,h,k){cypress(p,x,0,z,h,k);bounds.push([x,z,.37,.37,h])}
  // Continuous stone promenade connects the existing south ramp to the next district.
- slab(base,0,Z,8,63.8,.014,.028);slab(base,0,Z,63.8,8,.014,.028);
+ slab(base,0,Z,63.8,8,.014,.028);for(const side of [-1,1])slab(base,0,Z+side*17.95,8,27.9,.014,.028);
  for(const side of [-1,1]){
   // Enclosure fragments leave four six-metre entrances and no invisible barrier.
   for(const x of [-17,17]){solid(base,x,Z+side*27,20,.66,1.35);slab(wall,x,Z+side*27,20.2,.86,1.42,.14);}
@@ -2027,7 +2027,7 @@ if(limits[j]<=2401&&depth>11&&(o.geometry===cube||o.geometry===slimCylinder||o.g
 let offset=n++*16;for(let u=0;u<16;u++)o.instanceMatrix.array[offset+u]=source[m+u]}
 o.count=n;o.boundingSphere=null;if(n){o.instanceMatrix.clearUpdateRanges();o.instanceMatrix.addUpdateRange(0,n*16);o.instanceMatrix.needsUpdate=true}}
 o.visible=o.count>0
-o.castShadow=near<56&&o.geometry!==fruit&&o.geometry!==sphere&&o.geometry!==plane&&o.material!==fire&&o.material!==lit
+o.castShadow=near<56&&!o.geometry.userData.paving21&&o.geometry!==fruit&&o.geometry!==sphere&&o.geometry!==plane&&o.material!==fire&&o.material!==lit
 }else if(o.userData.float){
 let u=t*.92+o.position.x
 o.rotation.z=.04*sin(u);o.rotation.x=.016*cos(u*1.34)
