@@ -9,6 +9,7 @@ import slim from './servi.webp'
 import broad from './agac.webp'
 import * as T from 'three'
 import stone from './mat0.jpg'
+import basalt22 from './fener-bazalt.webp'
 import boards from './mat1.jpg'
 import plaster from './mat2.jpg'
 import silk from './mat3.jpg'
@@ -17,9 +18,9 @@ const $=id=>document.getElementById(id), V=T.Vector3,pi=Math.PI,{sin,cos,max,min
 const start=performance.now()
 async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
-view.id='view';document.body.append(view)
+view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=2.45
 scene.fog=new T.FogExp2(0x526e84,.0108)
@@ -31,10 +32,10 @@ function mat(color,map,roughness=.78){
 if(roughness===.78&&map&&[wood,lime,rock].includes(map))return new T.MeshLambertMaterial({color,map})
 return new T.MeshStandardMaterial({color,map:map||null,roughness})}
 function tile(t,n){let a=t.clone();a.repeat.set(n,n);a.needsUpdate=true;return a}
-const paving=tile(rock,23),ground=mat(0x919ca9,paving,.27),oak=mat(0x8c7368,wood),beam=mat(0x523f39,wood),wall=mat(0xc2b9aa,lime),moss=mat(0x657364,lime),brick=mat(0x865450,lime),base=mat(0x666972,rock),red=mat(0xb88775,cloth),iron=mat(0x202433),roof=mat(0x424859,wood),gold=mat(0xc78c42,null,.32),glass=mat(0x263648,null,.18),fire=new T.MeshBasicMaterial({color:0xffdd94}),lit=new T.MeshBasicMaterial({color:0xe69953}),sea=mat(0x2a5567,null,.19)
-ground.bumpMap=paving;ground.bumpScale=.065;sea.bumpMap=tile(rock,16);sea.bumpScale=.075;sea.bumpMap.repeat.set(9,48);sea.color.set(0x193748)
+const paving=tile(basalt,19),ground=mat(0xa8a9ab,paving,.35),oak=mat(0x8c7368,wood),beam=mat(0x523f39,wood),wall=mat(0xc2b9aa,lime),moss=mat(0x657364,lime),brick=mat(0x865450,lime),base=mat(0x666972,rock),red=mat(0xb88775,cloth),iron=mat(0x202433),roof=mat(0x424859,wood),gold=mat(0xc78c42,null,.32),glass=mat(0x263648,null,.18),fire=new T.MeshBasicMaterial({color:0xffdd94}),lit=new T.MeshBasicMaterial({color:0xe69953}),sea=mat(0x2a5567,null,.19)
+ground.bumpMap=paving;ground.bumpScale=.031;sea.bumpMap=tile(rock,16);sea.bumpScale=.075;sea.bumpMap.repeat.set(9,48);sea.color.set(0x193748)
 sea.envMap=sky;sea.envMapIntensity=.72;sea.roughness=.21;sea.metalness=.52
-ground.envMap=sky;ground.envMapIntensity=.21
+ground.envMap=sky;ground.envMapIntensity=.18
 let wave={value:0}
 let wetness={value:1},windClock={value:0}
 const climates={rain:[.0108,1,1,2.2,1],mist:[.026,.34,.52,1.22,.74],breeze:[.007,.52,0,2.72,1.08],storm:[.016,1.82,1,1.47,.76]}
@@ -94,7 +95,7 @@ float rangeD=length(rel);
 ring=(1.-smoothstep(.005,.026,abs(rangeD-age*.27)))*(1.-age)*rainfall*step(.48,id)*(1.-smoothstep(4.,12.,length(vViewPosition)));
 }
 float pool=.5+.25*sin(cell.x*.36+sin(cell.y*.77))+.25*cos(cell.y*.58+cell.x*.43);
-roughnessFactor=mix(.49,mix(.36,.21,smoothstep(.34,.74,pool)),drizzle)+ring*.14;
+roughnessFactor=mix(.62,mix(.46,.27,smoothstep(.32,.78,pool)),drizzle)+ring*.14;
 `).replace('#include <normal_fragment_maps>',`
 #include <normal_fragment_maps>
 normal=normalize(normal+vec3(rel.x,rel.y,0.)*ring*.39);
@@ -102,7 +103,7 @@ normal=normalize(normal+vec3(rel.x,rel.y,0.)*ring*.39);
 }
 // Outdoor courtyard paving uses world-space UV density rather than stretched box UVs.
 const courtStone21=ground.clone();
-courtStone21.color.set(0x98958e);
+courtStone21.color.set(0xaca297);
 courtStone21.roughness=.37;
 courtStone21.onBeforeCompile=ground.onBeforeCompile;
 sea.onBeforeCompile=shader=>{
@@ -671,7 +672,33 @@ box(boat,lit,0,.91,4.51,1.2,.32,.05)
 lamp(boat,0,1.84,4)
 boat.userData.float=true
 }
+const mooring22=new T.LatheGeometry([
+ new T.Vector2(0,0),new T.Vector2(.19,0),new T.Vector2(.2,.045),
+ new T.Vector2(.158,.10),new T.Vector2(.112,.38),new T.Vector2(.178,.45),
+ new T.Vector2(.187,.49),new T.Vector2(.14,.54),new T.Vector2(0,.55)
+],14);
+const coil22=new T.TorusGeometry(.27,.023,5,24).rotateX(-pi/2);
+const rope22=new T.MeshLambertMaterial({color:0x74634b,map:wood});
+const edgeStone22=mat(0x777773,lime,.75);
+function quayEdge22(p,bounds){
+ // Surface and parapet stay on the water chunk side; two pier mouths remain clear.
+ for(const [lo,hi] of [[-31.9,-17.55],[-12.45,12.45],[17.55,31.9]]){
+  const mid=(lo+hi)/2,span=hi-lo;
+  box(p,edgeStone22,mid,-.25,-32.13,span,.44,.42);
+  for(let i=0,n=Math.ceil(span/1.94);i<n;i++){
+   const w=span/n,x=lo+(i+.5)*w;
+   box(p,base,x,-.03+.008*sin(i),-32.05,w-.025,.18,.42).rotation.y=.013*sin(i*5);
+  }
+ }
+ for(const [x,z] of [[-19,-31.05],[-11,-31.05],[11,-31.05],[19,-31.05]]){
+  mesh(p,mooring22,iron,x,0,z);
+  box(p,edgeStone22,x,.031,z,.47,.062,.45);
+  for(let i=0;i<3;i++)mesh(p,coil22,rope22,x+.36,.043+i*.044,z+.22,.97-.05*i,1,.92-.06*i);
+  bounds.push([x,z,.23,.23,.55]);
+ }
+}
 function quay(p,bounds,ls){
+quayEdge22(p,bounds);
 for(let sign of [-1,1]){
 let x=15*sign
 box(p,beam,x,-.139,-41,5,.13,18);for(let k=0;k<45;k++)box(p,oak,x,-.048,-32.2-k*.4,5,.096,.388)
@@ -1686,15 +1713,15 @@ $('auto').onchange=()=>{adaptScale=1;renderSamples=[];resize()}
 function resize(){lastCull.setScalar(999);quality=$('quality').selectedIndex;reflectedAt=-10;if(mirror.getRenderTarget().width!==(quality===3?1024:512))mirror.getRenderTarget().setSize(quality===3?1024:512,quality===3?576:288);r.setPixelRatio(adaptScale*min(devicePixelRatio,[1,1,1.3,2][quality])*[.58,.8,1,1][quality]);r.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=portrait?32:+$('fov').value;cam.updateProjectionMatrix();rg.setDrawRange(0,densityCount(quality,precipitation.value));sun.castShadow=quality>0;sun.shadow.needsUpdate=true}
 onresize=resize;resize()
 $('quality').onchange=resize;$('fov').oninput=()=>{cam.fov=portrait?32:+$('fov').value;cam.updateProjectionMatrix();lastCull.setScalar(999)}
-$('pier').onclick=()=>{reset();pos.set(15,0,-38);aim.set(15,1.44,-38);hero.rotation.y=yaw=.34;pitch=.028;stream(15,-38);$('options').close()}
-$('han').onclick=()=>{reset();pos.set(-55,0,.3);aim.set(-55,1.44,.3);hero.rotation.y=yaw=pi/2;pitch=.052;stream(-55,0);$('options').close()}
-$('water').onclick=()=>{reset();pos.set(61.3,0,74.6);aim.set(61.3,1.44,74.6);hero.rotation.y=yaw=1.15;pitch=.43;stream(61.3,74.6);$('options').close()}
-$('gate').onclick=()=>{reset();pos.set(64,0,80);aim.set(64,1.44,80);pitch=-.135;stream(64,80);$('options').close()}
-$('bazaar').onclick=()=>{reset();pos.set(-64,0,88);aim.set(-64,1.44,88);pitch=-.08;stream(-64,88);$('options').close()}
-$('slope').onclick=()=>{reset();pos.set(.35,0,38);aim.set(.35,1.44,38);hero.rotation.y=yaw=pi;pitch=.022;stream(.35,38);$('options').close()}
-$('garden').onclick=()=>{reset();pos.set(50,2.16,0);aim.set(50,3.6,0);hero.rotation.y=yaw=-pi/2;pitch=.025;stream(50,0);$('options').close()}
-$('home').onclick=()=>{reset();$('options').close()}
-$('prefs').onclick=()=>$('options').showModal()
+$('pier').onclick=()=>{reset();pos.set(15,0,-38);aim.set(15,1.44,-38);hero.rotation.y=yaw=.34;pitch=.028;stream(15,-38);closeGameDialog22($('options'))}
+$('han').onclick=()=>{reset();pos.set(-55,0,.3);aim.set(-55,1.44,.3);hero.rotation.y=yaw=pi/2;pitch=.052;stream(-55,0);closeGameDialog22($('options'))}
+$('water').onclick=()=>{reset();pos.set(61.3,0,74.6);aim.set(61.3,1.44,74.6);hero.rotation.y=yaw=1.15;pitch=.43;stream(61.3,74.6);closeGameDialog22($('options'))}
+$('gate').onclick=()=>{reset();pos.set(64,0,80);aim.set(64,1.44,80);pitch=-.135;stream(64,80);closeGameDialog22($('options'))}
+$('bazaar').onclick=()=>{reset();pos.set(-64,0,88);aim.set(-64,1.44,88);pitch=-.08;stream(-64,88);closeGameDialog22($('options'))}
+$('slope').onclick=()=>{reset();pos.set(.35,0,38);aim.set(.35,1.44,38);hero.rotation.y=yaw=pi;pitch=.022;stream(.35,38);closeGameDialog22($('options'))}
+$('garden').onclick=()=>{reset();pos.set(50,2.16,0);aim.set(50,3.6,0);hero.rotation.y=yaw=-pi/2;pitch=.025;stream(50,0);closeGameDialog22($('options'))}
+$('home').onclick=()=>{reset();closeGameDialog22($('options'))}
+$('prefs').onclick=()=>openGameDialog22($('options'))
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 $('perf').onchange=()=>$('stats').hidden=!$('perf').checked
 $('wet').onchange=()=>{if(!$('wet').checked){precipitation.value=0;rain.visible=false;rg.setDrawRange(0,0)}}
@@ -1853,7 +1880,7 @@ $('distance').textContent=guide===null?'':!route.length?notice:guide<2?'Hedefe u
 if(big){$('clearPin').hidden=!marker;$('hint').textContent=local?(selection19||notice||'Turkuaz yer adına veya açık yola dokun'):'Hedef seçmek için yakın çevreyi aç'
 g.fillStyle='#f7dfb5';g.font='22px Georgia';if(!local){g.fillText('Haliç',240,380);g.fillText('Fener',430,440)}else{g.fillRect(30,757,116,3);g.fillText('20 m',55,745)}g.fillText('K',386,39);$('pos').textContent=(local?'Çevre · ':'Dünya · ')+Math.round(pos.x+4128)+' / '+Math.round(pos.z+4128)+' m'}
 }
-$('map').onclick=()=>{draw(true);$('world').showModal()}
+$('map').onclick=()=>{draw(true);openGameDialog22($('world'))}
 let clean=false
 function hideUI(){
 clean=!clean
@@ -1861,7 +1888,7 @@ for(let v of document.querySelectorAll('nav,header,footer,#stats'))v.style.visib
 }
 onkeydown=e=>{if(e.code==='KeyV'&&!e.repeat&&!document.querySelector('dialog[open]'))togglePortrait();if(e.code==='Escape'&&portrait)exitPortrait();if(e.code==='KeyC'&&!e.repeat&&!document.querySelector('dialog[open]'))$('locked').click()
 if(e.code==='KeyQ'&&!e.repeat)$('side').selectedIndex=($('side').selectedIndex+1)%3
-if(e.code==='KeyH'&&!e.repeat)hideUI();keys[e.code]=1;if(e.repeat)return;if(e.code==='KeyM'&&!$('options').open)$('world').open?$('world').close():$('map').onclick();if(e.code==='KeyP')$('perf').click()}
+if(e.code==='KeyH'&&!e.repeat)hideUI();keys[e.code]=1;if(e.repeat)return;if(e.code==='KeyM'&&!$('options').open)$('world').open?closeGameDialog22($('world')):$('map').onclick();if(e.code==='KeyP')$('perf').click()}
 onkeyup=e=>keys[e.code]=0;onblur=()=>{keys={};joy=[0,0];run=false;drag=null}
 const pointers=new Map()
 function span(){let [a,b]=pointers.values();return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -1872,8 +1899,8 @@ let gap=pointers.size===2?span():0,dx=e.clientX-p.x,dy=e.clientY-p.y
 p.x=e.clientX;p.y=e.clientY
 if(gap){if(portrait){portraitDistance=max(.53,min(3.55,portraitDistance+(gap-span())*.006));return}$('zoom').value=+$('zoom').value+(gap-span())*.025;lastCull.setScalar(999);return}
 let factor=+$('sens').value*.001
-yaw-=dx*factor;pitch=min(1.12,max(-.28,pitch+dy*factor*.83))}
-view.onlostpointercapture=e=>{pointers.delete(e.pointerId);saveOptions()}
+yaw=Math.atan2(sin(yaw-dx*factor),cos(yaw-dx*factor));pitch=min(1.12,max(-.28,pitch+dy*factor*.83))}
+view.onlostpointercapture=view.onpointercancel=e=>{if(pointers.delete(e.pointerId))saveOptions()}
 window.addEventListener('blur',()=>pointers.clear())
 view.onwheel=e=>{e.preventDefault();let delta=max(-160,min(160,e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?innerHeight:1)));if(portrait){portraitDistance=max(.53,min(3.55,portraitDistance+delta*.0015));return}$('zoom').value=+$('zoom').value+delta*.004;lastCull.setScalar(999);saveOptions()}
 function joystick19(x,y,w,h){const dx=x-w/2,dy=y-h/2,range=Math.max(1,Math.min(w,h)*.32),mag=Math.hypot(dx,dy),dead=range*.12;if(mag<=dead)return [0,0,range];const f=Math.min(1,(mag-dead)/(range-dead))/mag;return [dx*f,dy*f,range]}
@@ -1941,12 +1968,15 @@ function rainWrap20(n){return ((n+13)%26+26)%26-13}
 function rainOffset20(dx,dz){return Math.hypot(dx,dz)>12?[0,0]:[dx,dz]}
 let rainOrigin20=new V(999,0,999);
 let simTime19=0;let last=performance.now(),frames=[],stamp=0,loadTime=Math.round(last-start)
+const upAxis22=new V(0,1,0),inputVector22=new V(),oldPosition22=new V(),cameraArm22=new V(),cameraAnchor22=new V();
+const moveAxes22=['x','z'];
+let renderedFrames22=0;
 function tick(now){
 if(document.hidden||$('world').open||$('options').open||!$('contextNotice').hidden){last=now;vel.setScalar(0);requestAnimationFrame(tick);return}
 let ms=max(.01,now-last),dt=min(.15,ms*.001),t=simTime19+=dt;last=now
-let d=new V(joy[0]+(+!!(keys.KeyD||keys.ArrowRight))-(+!!(keys.KeyA||keys.ArrowLeft)),0,joy[1]+(+!!(keys.KeyS||keys.ArrowDown))-(+!!(keys.KeyW||keys.ArrowUp))).clampLength(0,1).applyAxisAngle(new V(0,1,0),yaw)
+let d=inputVector22.set(joy[0]+(+!!(keys.KeyD||keys.ArrowRight))-(+!!(keys.KeyA||keys.ArrowLeft)),0,joy[1]+(+!!(keys.KeyS||keys.ArrowDown))-(+!!(keys.KeyW||keys.ArrowUp))).clampLength(0,1).applyAxisAngle(upAxis22,yaw)
 if(document.querySelector('dialog[open]'))d.setScalar(0)
-if(portrait&&d.lengthSq()>.001){let diff=portrait.yaw-yaw;exitPortrait();d.applyAxisAngle(new V(0,1,0),diff)}
+if(portrait&&d.lengthSq()>.001){let diff=portrait.yaw-yaw;exitPortrait();d.applyAxisAngle(upAxis22,diff)}
 let pace=run||keys.ShiftLeft||keys.ShiftRight?4.5:1.7
 if(d.lengthSq()>.001){
 let incline=(elevation(pos.x+d.x*.26,pos.z+d.z*.26)-pos.y)/.26
@@ -1954,25 +1984,25 @@ pace*=1-.22*min(1,max(0,incline)/.18)
 }
 if($('locked').checked)pace*=1-.3*max(0,d.x*sin(yaw)+d.z*cos(yaw))-.21*abs(d.x*cos(yaw)-d.z*sin(yaw))
 vel.lerp(d.multiplyScalar(pace),1-Math.exp(-12*dt))
-let old=pos.clone()
+let old=oldPosition22.copy(pos)
 let steps=max(1,Math.ceil(dt*vel.length()/.14))
-for(let j=0;j<steps;j++)for(let axis of ['x','z']){let n=pos[axis],prevY=elevation(pos.x,pos.z);pos[axis]+=vel[axis]*dt/steps;if(!loaded(pos.x,pos.z)||!free(pos.x,pos.z)||abs(elevation(pos.x,pos.z)-prevY)>.21)pos[axis]=n}
+for(let j=0;j<steps;j++)for(let axis of moveAxes22){let n=pos[axis],prevY=elevation(pos.x,pos.z);pos[axis]+=vel[axis]*dt/steps;if(!loaded(pos.x,pos.z)||!free(pos.x,pos.z)||abs(elevation(pos.x,pos.z)-prevY)>.21)pos[axis]=n}
 let moved=Math.hypot(pos.x-old.x,pos.z-old.z),turn=0
 let locked=!portrait&&$('locked').checked
 if(moved>.0002||locked){let a=(locked?yaw:Math.atan2(old.x-pos.x,old.z-pos.z))-hero.rotation.y;turn=Math.atan2(sin(a),cos(a));hero.rotation.y+=turn*(1-Math.exp(-14*dt))}
 let [fore,side]=locked&&moved>.0002?direction(pos.x-old.x,pos.z-old.z,hero.rotation.y):[1,0]
 forward+=(fore-forward)*(1-Math.exp(-18*dt));lateral+=(side-lateral)*(1-Math.exp(-18*dt))
 turnLean+=(-.12*Math.sin(turn)*min(1,vel.length()/3)-turnLean)*(1-Math.exp(-9*dt))
-pos.y=elevation(pos.x,pos.z);stream(pos.x,pos.z);ahead();animate(t,Math.hypot(old.x-pos.x,old.z-pos.z)/max(dt,.001),dt)
+pos.y=elevation(pos.x,pos.z);stream(pos.x,pos.z);ahead();animate(t,moved/max(dt,.001),dt)
 let track=1-Math.exp(-16*dt)
 aim.x+=(pos.x-aim.x)*track;aim.z+=(pos.z-aim.z)*track
 aim.y+=(pos.y+1.44-aim.y)*(1-Math.exp(-8*dt))
-let arm=new V(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),limit=+$('zoom').value
+let arm=cameraArm22.set(sin(yaw)*cos(pitch),sin(pitch),cos(yaw)*cos(pitch)),limit=+$('zoom').value
 shoulder+=(+$('side').value-shoulder)*(1-Math.exp(-9*dt))
-let anchor=aim.clone()
+let anchor=cameraAnchor22.copy(aim)
 if(portrait){shoulder=0;limit=portraitDistance;anchor.y=pos.y+1.598-max(0,limit-.82)*.26;anchor.x=pos.x;anchor.z=pos.z}
 let sideLimit=0
-for(let j=1;j<=8;j++){
+for(let j=1;abs(shoulder)>.0001&&j<=8;j++){
 let x=anchor.x+cos(yaw)*shoulder*j/8,z=anchor.z-sin(yaw)*shoulder*j/8
 if(!cameraPoint(x,anchor.y,z))break
 sideLimit=shoulder*j/8}
@@ -2047,7 +2077,7 @@ if(route.length){
  const [tx,tz]=route[0]
  $('bearing').style.transform='rotate('+(Math.atan2(tz-pos.z,tx-pos.x)+yaw)+'rad)'
 }
-r.render(scene,cam)
+r.render(scene,cam);renderedFrames22++
 adapt(ms,now);frames.push(ms);if(frames.length>240)frames.shift()
 if(now-stamp>220){
 stamp=now;draw(false);$('place').textContent=abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
@@ -2138,7 +2168,7 @@ let beforeRain=rainIndex
 rainHit(0,64,2.16);rainHit(-64,81,0);rainHit(15,-39,0)
 checks.ortu=rainIndex===beforeRain
 rainHit(0,11,0);waterSteps(.02)
-checks.yagmurTemasi=rainIndex===beforeRain+1&&ripples.count===1
+checks.yagmurTemasi=quality===0?rainIndex===beforeRain&&!ripples.visible:rainIndex===beforeRain+1&&ripples.count===1
 waterSteps(.5)
 window.gaitMetrics={worst,slide}
 reset();pos.set(-6,0,-30);aim.set(-6,1.44,-30);pitch=.04
@@ -2170,24 +2200,47 @@ checks.sarmasik=chunks.get('1,1').p.children.some(o=>o.geometry===ivy&&o.count==
 checks.jetHedef=abs(jetPath.getPoint(1).y+1.236-.586)<.0001
 stream(0,106);
 checks.doseme21=['-1,2','0,2','1,2'].every(k=>{let c=chunks.get(k);return c&&c.p.children.some(o=>o.material===courtStone21&&o.geometry.attributes.uv&&o.geometry.attributes.position.count===4)});
+checks.rihtimDonati22=(()=>{
+ stream(0,-29);
+ const q=chunks.get('0,-1');
+ return q.p.children.some(o=>o.geometry===mooring22&&o.count===4)
+ &&[-15,15].every(x=>free(x,-33))&&[-19,-11,11,19].every(x=>!free(x,-31.05));
+})();
+stream(0,106);
 checks.cephe21=chunks.get('1,2').p.children.some(o=>o.geometry===recess21&&o.count===6);
 checks.uv21=(()=>{let g=new T.Group();let o=pave21(g,64,128,8,64,.07),a=o.geometry.attributes.uv;let u=[],v=[];for(let i=0;i<a.count;i++){u.push(a.getX(i));v.push(a.getY(i))}o.geometry.dispose();return abs((Math.max(...u)-Math.min(...u))-.125)<.00001&&abs(Math.max(...v)-Math.min(...v)-1)<.00001})();
 stream(pos.x,pos.z);
 window.sonuc=checks
-window.fenerDiagnostics=()=>({x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({renderedFrames:renderedFrames22,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
-$('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);$('options').close()};
-$('hazire').onclick=()=>{reset();pos.set(-64,0,106);aim.set(-64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(-64,106);$('options').close()};
-$('hamam').onclick=()=>{reset();pos.set(64,0,106);aim.set(64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(64,106);$('options').close()};
+$('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
+$('hazire').onclick=()=>{reset();pos.set(-64,0,106);aim.set(-64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(-64,106);closeGameDialog22($('options'))};
+$('hamam').onclick=()=>{reset();pos.set(64,0,106);aim.set(64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(64,106);closeGameDialog22($('options'))};
 for(const id of ['pier','han','water','gate','bazaar','slope','garden','home','selvi','hazire','hamam']){const el=$(id),jump=el.onclick;el.onclick=()=>{marker=null;route=[];notice='';planned=[Infinity,Infinity];selection19='';jump();draw(false)}};
 const sites17={"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
 $('destination').onchange=()=>{let point=sites17[$('destination').value];if(point){localMap=true;chooseTarget(...point);draw(true);draw(false)}$('destination').selectedIndex=0};
 $('map').tabIndex=0;$('map').setAttribute('role','button');$('map').setAttribute('aria-label','Yakın çevre haritasını aç');$('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('map').onclick()}});
 function stopInput17(){stickOwner20=null;dashOwner21=null;keys={};joy=[0,0];run=false;vel.setScalar(0);pointers.clear();stick.firstChild.style.transform=''}
 window.addEventListener('blur',stopInput17);document.addEventListener('visibilitychange',()=>{stopInput17();frames=[];renderSamples=[];last=performance.now()});
-for(const dlg of [$('options'),$('world')]){new MutationObserver(()=>{if(dlg.open)stopInput17()}).observe(dlg,{attributes:true,attributeFilter:['open']});dlg.addEventListener('close',()=>{stopInput17();last=performance.now();frames=[];renderSamples=[]})}
-const baseKey17=window.onkeydown;window.onkeydown=e=>{if(document.querySelector('dialog[open]')){if(e.code==='KeyM'&&$('world').open&&e.target.tagName!=='SELECT')$('world').close();return}if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)&&['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;if(e.code==='KeyR'&&!e.repeat){recenter18();return}if(e.code.startsWith('Arrow'))e.preventDefault();baseKey17(e);if(e.code==='KeyQ'&&!e.repeat)saveOptions()};
+function openGameDialog22(dlg){
+ stopInput17();
+ frames=[];renderSamples=[];
+ dlg.showModal();
+}
+function closeGameDialog22(dlg){
+ // Clear held input on opening, not in an asynchronous 'close' event:
+ // on a slow renderer that event can arrive after the next genuine keydown.
+ if(!dlg.open)return;
+ dlg.close();
+ last=performance.now();
+ view.focus({preventScroll:true});
+}
+for(const dlg of [$('options'),$('world')]){
+ dlg.addEventListener('cancel',e=>{e.preventDefault();closeGameDialog22(dlg)});
+ dlg.querySelector('[data-close]').onclick=()=>closeGameDialog22(dlg);
+}
+const baseKey17=window.onkeydown;window.onkeydown=e=>{if(document.querySelector('dialog[open]')){if(e.code==='KeyM'&&$('world').open&&e.target.tagName!=='SELECT')closeGameDialog22($('world'));return}if(['INPUT','SELECT','BUTTON','TEXTAREA'].includes(e.target.tagName)&&['Space','Enter','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))return;if(e.code==='KeyR'&&!e.repeat){recenter18();return}if(e.code.startsWith('Arrow'))e.preventDefault();baseKey17(e);if(e.code==='KeyQ'&&!e.repeat)saveOptions()};
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('full').title='Bu tarayıcıda tam ekran kullanılamıyor'}};
 function recenter18(){exitPortrait();yaw=hero.rotation.y;pitch=.093;lastCull.setScalar(999)}
 $('recenter').onclick=recenter18;

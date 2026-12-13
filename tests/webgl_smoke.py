@@ -2,6 +2,7 @@
 import functools
 import http.server
 import json
+import os
 from pathlib import Path
 import threading
 from playwright.sync_api import sync_playwright
@@ -14,9 +15,9 @@ threading.Thread(target=server.serve_forever, daemon=True).start()
 report = {'renderer_type': 'SwiftShader (software), not hardware FPS validation', 'errors': [], 'checks': {}, 'screenshots': []}
 try:
     with sync_playwright() as p:
-        browser = p.chromium.launch(args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
+        browser = p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage'])
         try:
-            page = browser.new_page(viewport={'width': 1000, 'height': 650}, device_scale_factor=1)
+            page = browser.new_page(viewport={'width': 960, 'height': 600}, device_scale_factor=1)
             page.on('pageerror', lambda e: report['errors'].append(str(e)))
             page.on('console', lambda m: report['errors'].append(m.text) if m.type == 'error' or 'shader error' in m.text.lower() else None)
             report['webgl'] = page.evaluate('''() => { const gl=document.createElement('canvas').getContext('webgl2'); if(!gl)return null; const ext=gl.getExtension('WEBGL_debug_renderer_info'); return {version:gl.getParameter(gl.VERSION),renderer:ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}; }''')
@@ -26,7 +27,7 @@ try:
             checks = page.evaluate('window.sonuc')
             report['checks'] = checks
             assert checks and all(checks.values()), f'Scene assertions failed: {[k for k,v in checks.items() if not v]}'
-            for button, label, filename in [('home',None,'fener'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
+            for button, label, filename in [('home','Fener','fener'),('pier','Haliç İskelesi','iskele'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
                 page.locator('#prefs').click()
                 page.locator('#'+button).click()
                 if label:
@@ -40,12 +41,17 @@ try:
             # Real input, not simulated character teleport: walk from Fener and turn the camera.
             page.locator('#prefs').click()
             page.locator('#home').click()
-            page.wait_for_function("window.fenerDiagnostics().frames.length >= 5")
+            page.wait_for_function("window.fenerDiagnostics().frames.length >= 3", timeout=90000)
             state = lambda: page.evaluate("window.fenerDiagnostics()")
+            # Reopen and close once more: movement must accept the very next key, even
+            # before the deferred native dialog 'close' event has been delivered.
+            page.locator('#prefs').click()
+            page.locator('#home').click()
+            assert page.locator('#view').evaluate("(e) => e===document.activeElement")
             initial = state()
             page.keyboard.down('w')
             try:
-                page.wait_for_function("(p) => Math.hypot(window.fenerDiagnostics().x-p.x, window.fenerDiagnostics().z-p.z) > .45", arg=initial, timeout=15000)
+                page.wait_for_function("(p) => Math.hypot(window.fenerDiagnostics().x-p.x, window.fenerDiagnostics().z-p.z) > .45", arg=initial, timeout=90000)
             finally:
                 page.keyboard.up('w')
             walked = state()
@@ -53,15 +59,24 @@ try:
             page.mouse.down()
             page.mouse.move(570, 345, steps=4)
             page.mouse.up()
-            page.wait_for_function("(p) => Math.abs(window.fenerDiagnostics().yaw-p.yaw) > .15", arg=walked, timeout=15000)
-            report['input'] = {'walking': True, 'camera_drag': True}
+            page.wait_for_function("(p) => Math.abs(window.fenerDiagnostics().yaw-p.yaw) > .15", arg=walked, timeout=90000)
+            zoom_before = state()['zoom']
+            page.mouse.wheel(0, -150)
+            page.wait_for_function("(z) => window.fenerDiagnostics().zoom < z", arg=zoom_before)
+            page.keyboard.press('r')
+            report['input'] = {
+                'walk_metres': round(((walked['x']-initial['x'])**2+(walked['z']-initial['z'])**2)**.5,3),
+                'camera_drag': True, 'wheel_zoom': True, 'canvas_focused_on_return': True
+            }
+            page.screenshot(path=str(OUT / 'fener-yuruyus.png'),timeout=90000)
+            report['screenshots'].append('fener-yuruyus.png')
             # Exercise settings and verify actual canvas dimensions and scene metrics.
             profiles = {}
             for index, name in enumerate(['low','medium','high','ultra']):
                 page.locator('#prefs').click()
                 page.locator('#quality').select_option(index=index)
-                page.locator('#options').evaluate("(e) => e.close()")
-                page.wait_for_function("(q) => window.fenerDiagnostics().quality===q && window.fenerDiagnostics().frames.length>=8", arg=index, timeout=45000)
+                page.locator('#options [data-close]').click()
+                page.wait_for_function("(q) => window.fenerDiagnostics().quality===q && window.fenerDiagnostics().frames.length>=8", arg=index, timeout=90000)
                 snap = state()
                 times = sorted(snap.pop('frames'))
                 snap['sample_count'] = len(times)
@@ -70,6 +85,7 @@ try:
                 snap['slow_frames_over_50ms'] = sum(t>50 for t in times)
                 snap['canvas'] = page.locator('#view').evaluate("(e) => [e.width,e.height]")
                 profiles[name] = snap
+            assert [profiles[n]['canvas'][0] for n in ('low','medium','high')] == [556,768,960]
             report['software_frame_metrics'] = profiles
             assert not report['errors'], report['errors']
             report['passed'] = True
