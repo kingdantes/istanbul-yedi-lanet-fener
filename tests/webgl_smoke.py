@@ -106,6 +106,17 @@ try:
             assert profiles['low']['capeVertices'] == 357 and profiles['high']['capeVertices'] == 891
             assert [profiles[n]['canvas'][0] for n in ('low','medium','high')] == [556,768,960]
             report['software_frame_metrics'] = profiles
+            # New sessions default to right shoulder; verify the actual collision-aware
+            # offset before testing the animated response of weather shader uniforms.
+            page.locator('#prefs').click()
+            page.locator('#home').click()
+            page.wait_for_function("window.fenerDiagnostics().shoulderOffset > .4", timeout=90000)
+            normal = state()
+            page.locator('#prefs').click()
+            page.locator('#skyMode').select_option('storm')
+            page.locator('#options [data-close]').click()
+            page.wait_for_function("(s) => {const n=window.fenerDiagnostics();return n.weather==='storm' && n.fogDensity>s.fogDensity+.0002 && n.rainAmount>s.rainAmount+.03 && n.wind>s.wind+.05}", arg=normal, timeout=90000)
+            report['weather'] = {'shoulder_offset': round(normal['shoulderOffset'],3), 'storm_transition': True}
             assert not report['errors'], report['errors']
             report['passed'] = True
         finally:
