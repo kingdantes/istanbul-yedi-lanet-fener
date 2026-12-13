@@ -30,3 +30,7 @@ Select this repository in a new environment, use Node 22, Python 3, and setup co
 ## Verified CI baseline — 13 December 2026
 
 [Run #2](https://github.com/kingdantes/istanbul-yedi-lanet-fener/actions/runs/49103401791) passed locked dependency installation, clean compilation and actual Chromium WebGL 2 rendering using SwiftShader. Four screenshots and a JSON report were saved in [the run artifact](https://github.com/kingdantes/istanbul-yedi-lanet-fener/actions/runs/49103401791/artifacts/16671432770). No browser errors were reported. Physical GPU performance, visual approval and Codex Cloud environment setup remain unverified. Artifacts expire after seven days.
+
+## Visual-pass branches
+
+The tracked Fener.html is the archived v0.20 baseline. Rebuild from current sources with npm ci && node build.mjs to test newer branches. Set CHROME to a compatible Chromium binary for either browser test. Run python tests/touch_smoke.py to exercise landscape joystick and camera input using emulated touch; it is not a physical-device or FPS test.
