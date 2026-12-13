@@ -12,6 +12,7 @@ import stone from './mat0.jpg'
 import basalt22 from './fener-bazalt.webp'
 import wool23URL from './fener-yun.webp'
 import armourLeather35URL from './fener-eskitilmis-deri.webp'
+import bronzeURL36 from './fener-patineli-bronz.webp'
 import fountainRelief25URL from './fener-cesme-kabartma.webp'
 import boards from './mat1.jpg'
 import plaster from './mat2.jpg'
@@ -28,7 +29,7 @@ async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
 view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31,canopy32,wicker33,armourLeather35]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31,canopyURL32,wickerURL33,armourLeather35URL].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31,canopy32,wicker33,armourLeather35,bronzeTex36]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31,canopyURL32,wickerURL33,armourLeather35URL,bronzeURL36].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 const nightRotation24=1.34;
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=nightRotation24
@@ -247,17 +248,145 @@ let seed=1;function rand(){seed=(Math.imul(1664525,seed)+1013904223)>>>0;return 
 let lights=Array.from({length:4},()=>{let l=new T.PointLight(0xffae62,0,9,1.8);scene.add(l);return l})
 let glowCanvas=document.createElement('canvas');glowCanvas.width=glowCanvas.height=128;let gc=glowCanvas.getContext('2d'),grad=gc.createRadialGradient(64,64,0,64,64,64);['#ffdb85ee','#ff8d343b','#fc661c10','#ff600000'].forEach((v,i)=>grad.addColorStop([0,.17,.48,1][i],v));gc.fillStyle=grad;gc.fillRect(0,0,128,128)
 let halo=new T.SpriteMaterial({map:new T.CanvasTexture(glowCanvas),transparent:true,depthWrite:false,blending:T.AdditiveBlending})
-function lamp(p,x,y,z){mesh(p,cyl,fire,x,y,z,.12,.37,.12);for(let i of [-1,1]){mesh(p,cone,iron,x,y+i*.25,z,.22,.16,.22).rotation.z=i<0?pi:0;for(let j of [-1,1])box(p,iron,x+i*.085,y,z+j*.085,.023,.42,.023)}box(p,iron,x,y+.43,z,.04,.26,.04)}
+const patina36=mat(0xb8a082,bronzeTex36,.68);
+patina36.bumpMap=bronzeTex36;patina36.bumpScale=.006;patina36.metalness=.48;
+patina36.envMap=sky;patina36.envMapIntensity=.31;
+const pane36=new T.MeshBasicMaterial({color:0xfdaa4e,transparent:true,opacity:.25,
+ side:T.DoubleSide,depthWrite:false,forceSinglePass:true});
+const flame36=new T.MeshBasicMaterial({color:0xffc57f});
+function lanternPulse36(q){
+ q.uniforms.fuelTime36=wave;q.uniforms.fuelWind36=lampWind36;
+ q.vertexShader=`varying vec2 lanternUv36;
+ varying float seed36;varying vec3 wickPos36;
+ uniform float fuelTime36,fuelWind36;
+ `+q.vertexShader.replace('#include <begin_vertex>',`
+ #include <begin_vertex>
+ lanternUv36=uv;wickPos36=position;
+ vec4 body36=vec4(0.,0.,0.,1.);
+ #ifdef USE_INSTANCING
+ body36=instanceMatrix*body36;
+ #endif
+ body36=modelMatrix*body36;
+ seed36=body36.x*.91+body36.z*.66;
+ ${this===flame36?'transformed.x+=max(0.,position.y)*(.23+.22*fuelWind36)*sin(fuelTime36*7.+seed36);transformed.z+=max(0.,position.y)*.15*cos(fuelTime36*5.+seed36);':''}
+ `);
+ q.fragmentShader=`varying vec2 lanternUv36;
+ varying float seed36; varying vec3 wickPos36;
+ uniform float fuelTime36,fuelWind36;
+ `+q.fragmentShader.replace('#include <opaque_fragment>',`
+ float flicker36=.88+.080*sin(fuelTime36*7.+seed36)+.027*fuelWind36*cos(fuelTime36*14.1+seed36*.73);
+ ${this===flame36?`
+ float lower36=smoothstep(-.113,-.03,wickPos36.y);
+ float centre36=1.-smoothstep(.0,.062,length(wickPos36.xz));
+ outgoingLight=mix(vec3(.72,.13,.02),vec3(1.8,.97,.37),sqrt(lower36)*(.55+.45*centre36))*flicker36;
+ `:`
+ vec2 d36=lanternUv36-vec2(.50,.33);
+ float spot36=exp(-7.*d36.x*d36.x-9.*d36.y*d36.y);
+ float edge36=smoothstep(.37,.52,abs(d36.x));
+ float soot36=smoothstep(.51,.96,lanternUv36.y);
+ float seedB36=fract(sin(dot(floor(lanternUv36*vec2(29.,46.)),vec2(53.4,21.3)))*2394.);
+ diffuseColor.a*=.37+.40*spot36+.18*edge36+.17*soot36+.03*seedB36;
+ outgoingLight*=mix(.52,.95,spot36)*flicker36;
+ `}
+ #include <opaque_fragment>`);
+}
+const lampWind36={value:1};
+pane36.onBeforeCompile=lanternPulse36;flame36.onBeforeCompile=lanternPulse36;
+pane36.customProgramCacheKey=()=>'f36-tinted-pane';
+flame36.customProgramCacheKey=()=>'f36-lit-wick';
+const lanternRound36=(profile,sides=6)=>new T.LatheGeometry(profile.map(([x,y])=>new T.Vector2(x,y)),sides);
+function lanternJoin36(parts,kind){
+ const g=mergeGeometries(parts);parts.forEach(p=>p.dispose());
+ if(!g)throw new Error('Fener parçaları birleştirilemedi');
+ g.userData.noShadow24=true;g.userData.lantern36=kind;return g;
+}
+function lanternRod36(a,b,r=.013,sides=5){
+ const A=new V(...a),B=new V(...b),d=B.clone().sub(A),g=new T.CylinderGeometry(r,r*1.06,d.length(),sides);
+ g.applyQuaternion(new T.Quaternion().setFromUnitVectors(new V(0,1,0),d.normalize()));
+ return g.translate(...A.add(B).multiplyScalar(.5).toArray());
+}
+const pointOnLamp36=(i,r,y)=>[sin(i*pi/3)*r,y,cos(i*pi/3)*r];
+function lanternShell36(detail){
+ const frames=[
+  lanternRound36([[0,.168],[.166,.168],[.20,.183],[.201,.204],[.172,.211],[.157,.236],[.120,.274],[.102,.29],[.097,.313],[.069,.321],[.049,.348],[.042,.361],[.027,.363],[.018,.376],[0,.378]]),
+  lanternRound36([[0,-.300],[.026,-.300],[.048,-.273],[.062,-.253],[.091,-.243],[.114,-.215],[.152,-.196],[.158,-.174],[.148,-.159],[.111,-.154],[0,-.153]]),
+  new T.TorusGeometry(.030,.006,5,10).translate(0,.386,0),
+  lanternRound36([[0,-.126],[.047,-.126],[.05,-.113],[.037,-.103],[.034,-.09],[0,-.09]])
+ ];
+ if(detail){
+  frames.push(lanternRound36([[.202,.192],[.207,.194],[.209,.207],[.199,.213],[.194,.210]]));
+  frames.push(lanternRound36([[.144,-.191],[.161,-.186],[.162,-.176],[.155,-.168]]));
+ }
+ for(let i=0;i<6;i++){
+  const lower=pointOnLamp36(i,.143,-.168),upper=pointOnLamp36(i,.173,.195);
+  frames.push(lanternRod36(lower,upper,.0115));
+  if(!detail)continue;
+  const l2=pointOnLamp36(i+1,.144,-.167),u2=pointOnLamp36(i+1,.174,.195);
+  const a=new V(...lower),b=new V(...l2),c=new V(...upper),d=new V(...u2);
+  // A shallow Gothic/Ottoman cusp in each of the six truly open side frames.
+  const trace=[];
+  for(let j=0;j<=8;j++){
+   const t=j/8, h=.78+.18*sin(pi*t)**1.1;
+   trace.push(a.clone().lerp(b,t).lerp(c.clone().lerp(d,t),h));
+  }
+  frames.push(new T.TubeGeometry(new T.CatmullRomCurve3(trace),8,.007,4,false));
+  const mid=a.clone().lerp(b,.5),tip=c.clone().lerp(d,.5);
+  for(const t of [.18,.24])frames.push(new T.SphereGeometry(.010,6,4).translate(...mid.clone().lerp(tip,t).toArray()));
+ }
+ return lanternJoin36(frames,detail?'shell':'shell-low');
+}
+const lanternFine36=lanternShell36(true),lanternLow36=lanternShell36(false);
+function lanternPanes36(){
+ const xyz=[],uv=[],idx=[];
+ for(let i=0;i<6;i++){
+  xyz.push(...pointOnLamp36(i,.135,-.159),...pointOnLamp36(i+1,.135,-.159),
+           ...pointOnLamp36(i+1,.165,.183),...pointOnLamp36(i,.165,.183));
+  uv.push(0,0,1,0,1,1,0,1);const n=i*4;idx.push(n,n+1,n+2,n,n+2,n+3);
+ }
+ const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));
+ g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(idx);g.computeVertexNormals();
+ g.userData.noShadow24=true;g.userData.lantern36='pane';return g;
+}
+const lanternGlass36=lanternPanes36(),lanternFlame36=lanternRound36([[0,-.112],[.019,-.111],[.034,-.081],[.032,-.052],[.024,-.013],[.017,.018],[.009,.062],[.002,.108],[0,.112]],10);
+lanternFlame36.userData.noShadow24=true;lanternFlame36.userData.lantern36='flame';
+function lamp(p,x,y,z){
+ const body=mesh(p,lanternFine36,patina36,x,y,z);
+ mesh(p,lanternGlass36,pane36,x,y,z);
+ mesh(p,lanternFlame36,flame36,x,y,z);
+ return body;
+}
+const wroughtArm36=(()=>{
+ const stem=new T.CatmullRomCurve3([[0,.12,.025],[0,.26,.20],[0,.37,.52],[0,.32,.82],[0,.17,.989],[0,.006,1]].map(pt=>new V(...pt)));
+ const scroll=new T.CatmullRomCurve3([[0,-.25,.025],[0,-.20,.26],[0,-.095,.45],[0,.025,.53],[0,.11,.48],[0,.125,.39],[0,.07,.35],[0,.024,.39]].map(pt=>new V(...pt)));
+ const plate=new T.BoxGeometry(.154,.58,.067).translate(0,-.037,.024);
+ return lanternJoin36([plate,new T.TubeGeometry(stem,20,.025,8,false),new T.TubeGeometry(scroll,18,.016,7,false),
+  new T.SphereGeometry(.042,8,6).scale(1,1,.5).translate(0,.188,.057),
+  new T.SphereGeometry(.038,8,6).scale(1,1,.5).translate(0,-.264,.057)],'bracket');
+})();
 // One camera-facing batch for the lamp halos, shared by loaded streets.
-const glows=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:halo.map,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),128)
+const glows=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:halo.map,transparent:true,depthWrite:false,blending:T.AdditiveBlending,opacity:.49}),128)
 glows.frustumCulled=false;glows.count=0;scene.add(glows)
 const glowScale=new V(),glowMatrix=new T.Matrix4(),lampOrigin=new V(999,0,0)
-let lampSet=null,nearby=[],currentProfile=-1
+let lampSet=null,nearby=[],visibleHalos36=[],currentProfile=-1,wallCandidates36=[];
+const haloEye36=new V(999,0,0),haloTint36=new T.Color(),lamplightEye36=new V();
+function lampHidden36(v,eye,walls){
+ const dx=v.x-eye.x,dz=v.z-eye.z;
+ if(abs(dx)+abs(dz)<.2)return false;
+ return behindHouse(walls,eye,dx,v.y-eye.y,dz,.46);
+}
+function flameFactor36(t,v){
+ const seed=v.x*.91+v.z*.66;
+ return .88+.080*sin(t*7+seed)+.027*wind*cos(t*14.1+seed*.73);
+}
 function streetLight(dt,t){
- if(lampSet!==lamps||lampOrigin.distanceToSquared(pos)>.36||currentProfile!==quality){
+ lampWind36.value=wind;
+ const moved=lampSet!==lamps||lampOrigin.distanceToSquared(pos)>.36||currentProfile!==quality;
+ if(moved){
  lampOrigin.copy(pos);lampSet=lamps;currentProfile=quality
  nearby=lamps.filter(v=>v.distanceToSquared(pos)<1024).sort((a,b)=>a.distanceToSquared(pos)-b.distanceToSquared(pos))
- const selection=nearby.slice(0,min(lights.length,quality+2)).filter(v=>v.distanceToSquared(pos)<196)
+ wallCandidates36=blocks.filter(b=>b[2]===4.22&&abs(b[0]-pos.x)<40&&abs(b[1]-pos.z)<40);
+ lamplightEye36.set(pos.x,pos.y+1.4,pos.z);
+ const selection=nearby.filter(v=>v.distanceToSquared(pos)<196&&!lampHidden36(v,lamplightEye36,wallCandidates36)).slice(0,min(lights.length,quality+2));
  for(let l of lights)if(!selection.includes(l.userData.source))l.userData.source=null
  for(let v of selection)if(!lights.some(l=>l.userData.source===v)){
  let l=lights.find(l=>!l.userData.source)
@@ -267,7 +396,7 @@ function streetLight(dt,t){
  for(let l of lights){
  let v=l.userData.source
  if(!v){l.intensity=0;continue}
- let target=(19+sin(t*7+v.x)+.55*cos(t*11+v.z))*(v.power25??1)*min(1,max(0,(14-v.distanceTo(pos))/4))
+ let target=(19.4*flameFactor36(t,v))*(v.power25??1)*min(1,max(0,(14-v.distanceTo(pos))/4))
  l.intensity+=(target-l.intensity)*(1-Math.exp(-12*dt))
  }
  // Rank by distance as the visible lights are, and share intensity/position with the ground shader.
@@ -280,15 +409,21 @@ function streetLight(dt,t){
   }
  }
  for(let i=active;i<4;i++)lampImages34.value[i].w=0;
- let n=0
- for(let v of nearby){
- let size=2.25*min(1,max(0,(30-v.distanceTo(pos))/5))
+ if(moved||haloEye36.distanceToSquared(cam.position)>.36){
+  haloEye36.copy(cam.position);
+  visibleHalos36=nearby.filter(v=>!lampHidden36(v,haloEye36,wallCandidates36));
+ }
+ let n=0;const haloBudget=quality===0?24:quality===1?48:128;
+ for(let v of visibleHalos36){
+ const intensity=flameFactor36(t,v);
+ let size=(1.32+.23*precipitation.value)*min(1,max(0,(30-v.distanceTo(pos))/5))
  if(size<=0)continue
- glows.setMatrixAt(n++,glowMatrix.compose(v,cam.quaternion,glowScale.setScalar(size)))
- if(n===128)break
+ glows.setMatrixAt(n,glowMatrix.compose(v,cam.quaternion,glowScale.setScalar(size)))
+ glows.setColorAt(n++,haloTint36.setScalar(intensity*(v.power25??1)));
+ if(n===haloBudget)break
  }
  glows.count=n;glows.visible=!!n
- if(n){glows.instanceMatrix.clearUpdateRanges();glows.instanceMatrix.addUpdateRange(0,n*16);glows.instanceMatrix.needsUpdate=true}
+ if(n){glows.instanceMatrix.clearUpdateRanges();glows.instanceMatrix.addUpdateRange(0,n*16);glows.instanceMatrix.needsUpdate=true;glows.instanceColor.clearUpdateRanges();glows.instanceColor.addUpdateRange(0,n*3);glows.instanceColor.needsUpdate=true}
 }
 // Shared joinery: two staggered rows of diamond openings, with real depth.
 const windowLattice24=(()=>{
@@ -685,7 +820,8 @@ for(let i=0;i<6;i++)box(p,beam,dx-.58+i*.23,1.13,.264,.018,2.24,.02)
 for(let s of [-1,1]){box(p,oak,dx+s*.85,1.21,.2,.16,2.45,.2);box(p,beam,s*w*.375,1.58,.08,.12,3.45,.15).rotation.z=s*.47}
 for(let i=0;i<9;i++)box(p,beam,(i-4)*w/9,h-.15,bay+.25,.11,.14,.83)
 }
-box(p,beam,dx+1.16,2.85,.51,.13,.13,1.12);lamp(p,dx+1.16,2.29,1)
+if(detail)mesh(p,wroughtArm36,patina36,dx+1.16,2.68,0);else box(p,beam,dx+1.16,2.78,.51,.10,.10,1.10);
+lamp(p,dx+1.16,2.29,1)
 return dx+1.16
 }
 function mosque(p,x,z){
@@ -2096,7 +2232,7 @@ let lx=house(a,w,rand()>.67?9:6,abs(i)+abs(j)<=1,(serial++ + (side>0?2:0)+lane+r
 if(i===0&&j===0&&lane===0&&side===-1&&serial===1)climbingIvy24(a,w,.74,row);
 
 bounds.push([front+side*4,b,4.22,w/2,10])
-ls.push(new V(front-side*1.25,2.29,b+side*lx))
+ls.push(new V(front-side,2.29,b+side*lx))
 if(rand()<.55){
 let k=w*.25
 for(let t=0;t<2;t++){
@@ -3206,6 +3342,10 @@ c.p.visible=chunkDepth> -48||near<48
 if(!c.p.visible)continue
 
 for(let o of c.p.children)if(o.isInstancedMesh){
+if(o.geometry===lanternFine36||o.geometry===lanternLow36){
+ const best=quality>0&&near<54?lanternFine36:lanternLow36;
+ if(o.geometry!==best){o.geometry=best;o.boundingSphere=null;}
+}
 if((refresh||justEntered)&&o.userData.source){
 let {source,limits}=o.userData,n=0,scale=[.46,.72,1,1.6][quality]
 for(let j=0;j<limits.length;j++){
@@ -3344,7 +3484,15 @@ waterSteps(.5)
 window.gaitMetrics={worst,slide}
 reset();pos.set(-6,0,-30);aim.set(-6,1.44,-30);pitch=.04
 streetLight(.15,0)
-checks.haleler=glows.count>0&&glows.count===lamps.filter(v=>v.distanceTo(pos)<30).length
+checks.haleler=glows.count>0&&glows.count===min(quality===0?24:quality===1?48:128,visibleHalos36.filter(v=>v.distanceTo(pos)<30).length);
+checks.fenerGovde36=lanternFine36.index.count>1.65*lanternLow36.index.count&&lanternGlass36.index.count===36&&bronzeTex36.image.width===384;
+checks.fenerKaynak36=(()=>{
+ const c=chunks.get('0,0'),shell=c.p.children.find(o=>o.geometry===lanternFine36),panes=c.p.children.find(o=>o.geometry===lanternGlass36);
+ if(!shell||!panes||shell.count!==panes.count||shell.count<10)return false;
+ const p=shell.instanceMatrix.array;
+ return c.ls.slice(0,5).every(v=>Array.from({length:shell.count},(_,i)=>i*16+12).some(i=>abs(p[i]-v.x)+abs(p[i+1]-v.y)+abs(p[i+2]-v.z)<.003));
+})();
+checks.fenerDuvar36=lampHidden36(new V(8,2,7),new V(0,1.4,0),[[4,3.5,4.22,2.9,10]])&&!lampHidden36(new V(0,2,7),new V(0,1.4,0),[[4.5,3.5,4.22,2.9,10]]);
 checks.aydinlatma=lights.every(l=>!l.userData.source||l.position.equals(l.userData.source))&&lights.some(l=>l.intensity>0)
 checks.tekrar=new Set(lights.filter(l=>l.userData.source).map(l=>l.userData.source)).size===lights.filter(l=>l.userData.source).length
 checks.tezgahCesit=[0,1,2,3,4].every(k=>stallKits33[k]?.length>0&&stallKits33[k].every(([g])=>g.userData.marketWares33===k));
@@ -3476,7 +3624,7 @@ checks.deckYagmur26=(()=>{
  return open&&isolated;
 })();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({stepsPlanted:stepCount35,footLocks:limbs.map(l=>l.grounded),footSlip:limbs.map(l=>+l.slip.toFixed(4)),shoulderVertices:detailGear35.reduce((n,l)=>n+l.plate.geometry.attributes.position.count,0),runLean:body.rotation.x,stoneWater:waterFilm34.value,stoneExposure:wetSurface34(pos.x,pos.z,0),stoneLightBudget:filmBudget34.value,stoneReflectors:lampImages34.value.filter(v=>v.w>.01).length,marketDripSegments:eaveGeom32.drawRange.count/2,marketRoof:marketRoof32(pos.x,pos.z),reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({lanternHalos:glows.count,lanternSources:lights.filter(l=>l.intensity>.1).length,lanternBlocked:nearby.length-visibleHalos36.length,lanternMeshes:[...chunks.values()].filter(c=>c.p.visible).flatMap(c=>c.p.children).filter(o=>o.geometry===lanternFine36&&o.visible).length,stepsPlanted:stepCount35,footLocks:limbs.map(l=>l.grounded),footSlip:limbs.map(l=>+l.slip.toFixed(4)),shoulderVertices:detailGear35.reduce((n,l)=>n+l.plate.geometry.attributes.position.count,0),runLean:body.rotation.x,stoneWater:waterFilm34.value,stoneExposure:wetSurface34(pos.x,pos.z,0),stoneLightBudget:filmBudget34.value,stoneReflectors:lampImages34.value.filter(v=>v.w>.01).length,marketDripSegments:eaveGeom32.drawRange.count/2,marketRoof:marketRoof32(pos.x,pos.z),reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
