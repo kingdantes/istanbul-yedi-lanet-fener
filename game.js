@@ -18,6 +18,7 @@ import silk from './mat3.jpg'
 import clouds from './fener-gece.webp'
 import quayAshlarURL27 from './rihtim-kesme-tas.webp'
 import canopyURL32 from './fener-pazar-kumasi.webp'
+import wickerURL33 from './fener-sepet-orgusu.webp'
 import carvedURL31 from './fener-oyma-ahsap.webp'
 import halicTileURL30 from './halic-kiremit.webp'
 const $=id=>document.getElementById(id), V=T.Vector3,pi=Math.PI,{sin,cos,max,min,abs}=Math
@@ -26,7 +27,7 @@ async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
 view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31,canopy32]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31,canopyURL32].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31,canopy32,wicker33]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31,canopyURL32,wickerURL33].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 const nightRotation24=1.34;
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=nightRotation24
@@ -367,7 +368,12 @@ function marketDrips32(t){
 }
 function coveredStall32(p,bounds,ls,X,Z,side,kind){
  const stall=group(p,X,0,Z);stall.rotation.y=side*pi/2;
- bounds.push([X,Z,.66,1.62,2.36]);
+ // The counter cannot be walked through, but air above it isn't a solid wall.
+ bounds.push([X,Z,.625,1.556,1.038]);
+ const [width,depth,height]=waresBounds33[kind];
+ bounds.push([X+side*.065,Z,depth,width,height,1.034]);
+ for(const u of [-1.54,1.54])for(const v of [-.60,.52])
+  bounds.push([X+side*v,Z-side*u,.069,.069,awningY32(u,v)]);
  const a=awningSpec32,f=marketFabric32[kind===1||kind===4?1:0];
  mesh(stall,awning32,f,0,0,0);mesh(stall,hem32,f,0,0,0);
  for(const u of [-1.54,1.54]){
@@ -389,43 +395,133 @@ function coveredStall32(p,bounds,ls,X,Z,side,kind){
  box(stall,oak,0,.51,0,3.11,1.02,1.18);
  for(const Y of [.24,.70,.99])box(stall,beam,0,Y,.605,3.12,.047,.075);
  for(const u of [-1.46,0,1.46])box(stall,beam,u,.51,.616,.076,.92,.085);
- box(stall,f,0,.72,.66,1.53,.49,.035);
- merchandise(stall,kind);
+ if(kind!==2)box(stall,f,0,.72,.66,1.53,.49,.035);
+ merchandise33(stall,kind);
  const lx=1.34,lz=.894,ly=1.88;
  box(stall,iron,lx,2.12,lz,.034,.46,.034);lamp(stall,lx,ly,lz);
  const light=new V(X+side*lz,ly,Z-side*lx);light.power25=.69;ls.push(light);
 }
-function merchandise(p,kind){
- for(let k=-1;k<=1;k++){
- box(p,beam,k,.99,0,.93,.17,.91)
+// Shared profiles in metres for wares seen from the player lane, not billboard cards.
+function turned33(profile,segments){
+ const g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),segments);
+ g.userData.noShadow24=true;return g;
+}
+const basket33=turned33([[.02,0],[.27,0],[.31,.035],[.385,.22],[.394,.255],[.366,.255],[.351,.212],[.294,.043],[.02,.041]],20);
+const basketRim33=new T.TorusGeometry(.381,.023,6,20).rotateX(pi/2);
+const pot33=[
+ turned33([[0,0],[.093,0],[.125,.056],[.176,.158],[.170,.245],[.139,.299],[.075,.322],[.067,.375],[.095,.393],[.088,.416],[.069,.415],[.058,.371],[.052,.331],[.057,.284],[0,.258]],20),
+ turned33([[0,0],[.089,0],[.114,.051],[.126,.188],[.173,.311],[.166,.355],[.15,.361],[.145,.346],[.142,.316],[.1,.186],[.083,.03],[0,.03]],18)
+];
+const apple33=turned33([[0,.008],[.031,0],[.068,.011],[.087,.043],[.093,.078],[.085,.117],[.064,.152],[.038,.158],[.017,.147],[0,.147]],12);
+const pear33=turned33([[0,.013],[.041,0],[.072,.017],[.082,.06],[.071,.114],[.046,.152],[.031,.199],[.02,.207],[0,.202]],12);
+const fig33=turned33([[0,0],[.038,.01],[.063,.038],[.064,.064],[.051,.098],[.025,.123],[.013,.133],[0,.128]],10);
+const stem33=new T.CylinderGeometry(.004,.007,.039,6);
+const leaf33=(()=>{const g=new T.PlaneGeometry(.058,.029,2,1);const a=g.attributes.position;
+ for(let i=0;i<a.count;i++){const x=a.getX(i),y=a.getY(i);a.setY(i,abs(x)>.02?y*.07:y);a.setZ(i,abs(x)>.02?0:.009)}
+ g.computeVertexNormals();return g;})();
+const spice33=(()=>{const g=turned33([[0,0],[.29,0],[.342,.058],[.282,.10],[.22,.137],[.133,.182],[.054,.205],[0,.212]],24);
+ const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i),y=p.getY(i);p.setY(i,y+min(1,y*10)*.012*(sin(x*69)+cos(z*61)+sin((z+x)*53)));}
+ g.computeVertexNormals();return g;})();
+const lid33=turned33([[0,0],[.163,0],[.164,.015],[.131,.026],[.116,.041],[.078,.054],[.026,.072],[.025,.096],[.018,.109],[0,.111]],18);
+const lampBase33=turned33([[0,0],[.15,0],[.15,.019],[.126,.033],[.121,.055],[.111,.074],[0,.074]],16);
+const basketMat33=mat(0xbca081,wicker33,.93);basketMat33.bumpMap=wicker33;basketMat33.bumpScale=.018;
+const dye33=mat(0xffffff,null,.74);dye33.vertexColors=true;
+const bareCopper33=mat(0xb66f4e,null,.49);bareCopper33.metalness=.38;bareCopper33.envMap=sky;bareCopper33.envMapIntensity=.28;
+const slips33=mat(0xb0a198,porcelain,.52),glaze33=mat(0x627e79,porcelain,.42);
+for(const m of [slips33,glaze33]){m.bumpMap=porcelain;m.bumpScale=.006;}
+const clay33=mat(0x96614a,null,.78),reed33=mat(0x78644c,wood,.9);
+const glass33=mat(0xc18c52,null,.36);glass33.emissive.setHex(0xe2a253);glass33.emissiveIntensity=.43;
+const clothRoll33=turned33([[0,0],[.087,0],[.104,.023],[.103,.68],[.088,.716],[.024,.717],[.019,.69],[0,.69]],14);
+const rollEnd33=new T.TorusGeometry(.058,.008,5,12).rotateX(pi/2);
+const rugs33=[0x9d6154,0x949483,0x536e77].map(color=>{const m=mat(color,canopy32,.92);m.bumpMap=canopy32;m.bumpScale=.012;return m});
+const waresBounds33=[[1.30,.44,1.43],[1.35,.31,1.55],[1.35,.34,1.56],[1.33,.46,1.46],[1.32,.37,1.56]];
+const stallKits33=[];
+function merchandise33(p,kind){
+ if(stallKits33[kind]){
+  for(const [g,m] of stallKits33[kind])mesh(p,g,m,0,0,0);
+  return;
+ }
+ // Bake only the small, static wares in stall-local space. One batch per material,
+ // rather than dozens of separately shadowed objects or an atlas of flat props.
+ const pieces=new Map(),model=new T.Object3D(),c=new T.Color();
+ function add(g,m,x,y,z,w=1,h=1,d=1,rx=0,ry=0,rz=0,tint=0xffffff){
+  model.position.set(x,y,z);model.rotation.set(rx,ry,rz);model.scale.set(w,h,d);model.updateMatrix();
+  const copy=g.clone();copy.applyMatrix4(model.matrix);
+  if(m===dye33){
+   const colors=new Float32Array(copy.attributes.position.count*3);c.setHex(tint);
+   const a=copy.attributes.position;
+   for(let i=0;i<a.count;i++){
+    const base=.86+.15*sin((a.getX(i)-x)*19+(a.getZ(i)-z)*17)+.08*sin(a.getY(i)*44);
+    const v=base*(.80+.20*min(1,max(0,(a.getY(i)-y)*11)));
+    colors[i*3]=c.r*v;colors[i*3+1]=c.g*v;colors[i*3+2]=c.b*v;
+   }
+   copy.setAttribute('color',new T.BufferAttribute(colors,3));
+  }
+  if(!pieces.has(m))pieces.set(m,[]);pieces.get(m).push(copy);
+ }
+ function basket(x,z,r=1){
+  add(basket33,basketMat33,x,1.036,z,r,.72,r);add(basketRim33,reed33,x,1.219,z,r,.83,r);
+ }
  if(kind===0){
- for(let h=0;h<16;h++)mesh(p,fruit,[brick,gold,moss][k+1],k+(h%4-1.5)*.19,1.12+.043*sin(h),(.5-Math.floor(h/4)/3)*.68,.103,.109,.101)
+  const crops=[[[apple33,0xb95a40],[apple33,0x973c3c]],[[pear33,0xc6a25a],[pear33,0x9d8e48]],[[fig33,0x695371],[fig33,0x8e603f]]];
+  for(let row=0;row<3;row++){
+   const x=(row-1)*.903,z=.09+(row%2)*.037;
+   basket(x,z,.99);
+   for(let j=0;j<15;j++){
+    const outer=j<11,angle=j*2.399+row*.43,rad=outer?.275*Math.sqrt((j+.95)/11):.116;
+    const a=x+cos(angle)*rad,b=z+sin(angle)*rad,y=1.113+(outer?0:.089)+.024*cos(j*3.2);
+    const [shape,tint]=crops[row][j%2],s=.79+.19*(.5+.5*sin(j*4.34));
+    add(shape,dye33,a,y,b,s,s,s,.18*sin(j),angle,.14*cos(j),tint);
+    if(j%3===0){
+     const top=y+(row===0?.143:row===1?.196:.125)*s;
+     add(stem33,dye33,a,top+.013,b,1,1,1,.25,angle,.22,0x8b6950);
+     if(row<2)add(leaf33,dye33,a+.022,top+.019,b,1,1,1,-1.17,angle+j,.24,row?0x68733d:0x53613c);
+    }
+   }
+  }
  }else if(kind===1){
- for(let j=0;j<3;j++){
- let x=k+(j-1)*.26,y=1.26+(j===1?.17:0),mat=j===1?gold:ceramic
- mesh(p,cyl,mat,x,y,.04,.112,(y-1.07)*2,.112)
- mesh(p,cone,mat,x,2*y-1,.04,.12,.16,.12)
- mesh(p,cyl,mat,x,2*y-.94,.04,.048,.16,.048)
- }
+  for(const [x,z,s,n,m] of [[-1.22,-.09,.94,0,slips33],[-.86,.24,.59,1,glaze33],[-.53,-.09,1.03,0,clay33],[-.15,.12,.83,1,slips33],[.23,-.09,1.12,0,glaze33],[.58,.25,.67,1,clay33],[.91,-.08,.94,0,slips33],[1.25,.18,.73,1,glaze33]]){
+   add(pot33[n],m,x,1.036,z,s,s,s,0,x*3.1,0);
+   if(n===0&&s>.99)add(lid33,m,x,1.036+.406*s,z,.55*s,.43*s,.55*s);
+  }
  }else if(kind===2){
- for(let j=0;j<4;j++){
- let y=1.17+.18*j
- mesh(p,cyl,[red,wall,moss,ceramic][(j+k+1)%4],k,y,.15,.106,.82,.106).rotation.z=pi/2
- for(let d of [-1,1])mesh(p,cyl,beam,k+d*.27,y,.15,.112,.04,.112).rotation.z=pi/2
- }
+  for(let i=0;i<3;i++){
+   const x=(i-1)*.91;
+   for(let j=0;j<(i===1?4:3);j++){
+    const z=-.08+(j%2)*.275,y=1.144+.181*Math.floor(j/2)+(j===3?.102:0);
+    const a=pi/2+.08*sin(i+j*1.3),s=.95+.08*cos(i+j);
+    add(clothRoll33,rugs33[(i+j)%3],x+.365,y,z,s,s,s,0,0,a);
+    for(const u of [.024,.69])add(rollEnd33,reed33,x+.365-u*s,y,z,s,s,s,0,0,a);
+   }
+  }
+  for(let i=0;i<2;i++){
+   const cloth=new T.PlaneGeometry(.57,.59,6,8);const a=cloth.attributes.position;
+   for(let j=0;j<a.count;j++){const x=a.getX(j),y=a.getY(j);a.setZ(j,.592+.015*cos(x*43)+.012*sin(y*16+x*6));}
+   cloth.computeVertexNormals();add(cloth,rugs33[i+1],-.54+i*1.08,.725,.075);cloth.dispose();
+  }
  }else if(kind===3){
- mesh(p,cyl,oak,k,1.16,0,.41,.2,.41)
- mesh(p,cone,[gold,brick,wall][k+1],k,1.44,0,.4,.43,.4)
+  for(let k=0;k<3;k++){
+   const x=(k-1)*.91,z=.075;basket(x,z,1);
+   add(spice33,dye33,x,1.179,z,.97,.92+(.145*k),.97,0,k*2,0,[0xc47a3f,0xad5442,0xb5a16c][k]);
+  }
  }else{
- for(let j of [-1,1]){
- let x=k+j*.21
- mesh(p,cyl,iron,x,1.36,0,.15,.54,.15)
- mesh(p,cyl,fire,x,1.38,0,.157,.36,.157)
- mesh(p,cone,gold,x,1.7,0,.2,.2,.2)
- for(let d of [-1,1])box(p,iron,x+d*.1,1.37,.13,.024,.42,.035)
+  for(const [x,z,s] of [[-1.15,.13,.82],[-.72,-.12,1.02],[-.23,.17,.65],[.24,-.10,.88],[.73,.14,.78],[1.21,-.07,.96]]){
+   const foot=1.038,body=foot+.23*s;
+   add(lampBase33,bareCopper33,x,foot,z,s,s,s);
+   add(cyl,glass33,x,body,z,.101*s,.316*s,.101*s);
+   add(lid33,bareCopper33,x,foot+.388*s,z,s,1.07*s,s);
+   for(let j=0;j<6;j++){
+    const a=j*pi/3;add(stem33,bareCopper33,x+sin(a)*.119*s,body,z,1.2,.329/.039*s,1.2);
+   }
+  }
  }
+ const kit=[];
+ for(const [m,geoms] of pieces){
+  const g=mergeGeometries(geoms);if(!g)throw new Error('Pazar malzemesi birleştirilemedi');
+  geoms.forEach(g=>g.dispose());g.userData.noShadow24=true;g.userData.marketWares33=kind;
+  kit.push([g,m]);mesh(p,g,m,0,0,0);
  }
- }
+ stallKits33[kind]=kit;
 }
 function house(p,w,h,detail,style=-1,litFront24=false,cumba=0){
 let finish=[wall,moss,brick,oak,wall][Math.floor(rand()*5)],bay=rand()>.28?.78:.18
@@ -2712,7 +2808,7 @@ const opening=7.15-2.85*(distanceToArchCenter/3.5)**1.65
 if(y+radius>opening)return false
 }
 if(!candidates)return true
-for(let [a,b,w,h,height] of candidates)if(y<height&&abs(x-a)<w+radius&&abs(z-b)<h+radius)return false
+for(let [a,b,w,h,height,bottom=0] of candidates)if((bottom===0||y+radius>=bottom)&&y<height&&abs(x-a)<w+radius&&abs(z-b)<h+radius)return false
 return true}
 // A small prop is hidden only if the entire sight line bundle crosses masonry.
 function behindHouse(houses,eye,dx,dy,dz,pad){
@@ -2872,7 +2968,7 @@ if(route.length){
 r.render(scene,cam);renderedFrames22++
 adapt(ms,now);frames.push(ms);if(frames.length>240)frames.shift()
 if(now-stamp>220){
-stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-balatGate28.x)<4.8&&abs(pos.z)<4.2?balatGate28.name:abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0&&abs(pos.x-64)<5&&pos.z< -11.5?gardenVista29.name:pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<3.1&&pos.z>=-22&&pos.z<=-10?cumba31.name:abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
+stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':shoreHud27(pos.x,pos.z)?'Doğu Rıhtımı':abs(pos.x-balatGate28.x)<4.8&&abs(pos.z)<4.2?balatGate28.name:abs(pos.x-64)<31&&abs(pos.z-128)<31?'Çifte Hamam':abs(pos.x+64)<31&&abs(pos.z-128)<31?'Sessiz Hazire':abs(pos.x)<31&&abs(pos.z-128)<31?'Selvi Avlusu':max(abs(pos.x-64),abs(pos.z-64))<31?'Kırık Burç':max(abs(pos.x+64),abs(pos.z-64))<29?'Kubbeli Arasta':max(abs(pos.x+64),abs(pos.z))<20.4?'Çinili Han':abs(pos.x)<29&&pos.z>=34&&pos.z<=93?'Kemerli Yokuş':pos.y>0&&abs(pos.x-64)<5&&pos.z< -11.5?gardenVista29.name:pos.y>0?'Servili Köşk':pos.x>32&&pos.x<96&&abs(pos.z)<32?'Seyir Bahçesi':pos.z< -31.6?'Haliç İskelesi':pos.z< -24?'Fener Rıhtımı':abs(pos.x)>224||pos.z>224?'Servilik':abs(pos.x)<3.1&&pos.z>=-22&&pos.z<=-10?cumba31.name:abs(pos.z-6)<1.73&&marketRoof32(pos.x,pos.z)>0?shelterStop32.name:abs(pos.x)<4&&pos.z<9?'Fener Pazarı':pos.x< -12?'Balat':'Fener'
 if(!$('stats').hidden){let sorted=[...frames].sort((a,b)=>b-a),avg=frames.reduce((a,b)=>a+b)/frames.length
 $('stats').textContent=[(1000/avg).toFixed(1)+' FPS · '+view.width+'×'+view.height+' · '+avg.toFixed(1)+' ms · %1 '+(1000/sorted[Math.floor(sorted.length*.01)]).toFixed(1)+' FPS',chunks.size+' aktif · '+reserve.size+' yedek · '+reused+' tekrar · '+r.info.render.calls+' çizim · '+r.info.render.triangles+' üçgen',loadTime+' ms hazırlık · '+frames.filter(f=>f>50).length+'/'+frames.length+' kare >50ms',performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB JS':''].join('\n')}}
 requestAnimationFrame(tick)}
@@ -2974,7 +3070,7 @@ streetLight(.15,0)
 checks.haleler=glows.count>0&&glows.count===lamps.filter(v=>v.distanceTo(pos)<30).length
 checks.aydinlatma=lights.every(l=>!l.userData.source||l.position.equals(l.userData.source))&&lights.some(l=>l.intensity>0)
 checks.tekrar=new Set(lights.filter(l=>l.userData.source).map(l=>l.userData.source)).size===lights.filter(l=>l.userData.source).length
-checks.tezgahCesit=new Set([0,1,2,3,4].map(k=>{let g=new T.Group();merchandise(g,k);return g.children.length})).size===5
+checks.tezgahCesit=[0,1,2,3,4].every(k=>stallKits33[k]?.length>0&&stallKits33[k].every(([g])=>g.userData.marketWares33===k));
 checks.tente=overhead(-1.45,6)>2&&!cameraPoint(-1.45,2.34,6)&&free(-1.45,6,0,.1)
 checks.cumba=chunks.get('0,0').covers.some(b=>b.max.y>5)
 checks.yagmurPazar=shelter(-2.28,6)>2&&shelter(0,6)===0
@@ -3015,6 +3111,14 @@ checks.halicYagmur30=wm.uniforms.airWet30===precipitation&&ground.envMapIntensit
 checks.pazarTente32=(()=>{stream(0,11);const c=chunks.get('0,0');return marketFabric32[0].map.image.width>=384&&[awning32,hem32].every(g=>c.p.children.filter(o=>o.geometry===g).reduce((n,o)=>n+o.count,0)===5)})();
 checks.pazarAlti32=validRoute([0,11],shelterStop32.to)&&free(...shelterStop32.to)&&marketRoof32(...shelterStop32.to)>2.25&&marketRoof32(0,6)===0&&cameraPoint(-1.17,1.78,6)&&!cameraPoint(-1.17,2.31,6);
 checks.pazarSagak32=marketRoof32(1.08,-7)>2.25&&marketRoof32(2.3,-2)===0&&marketRoof32(-1.17,9)===0;
+checks.pazarEsya33=(()=>{
+ const c=chunks.get('0,0'),stock=c.p.children.filter(o=>o.geometry.userData.marketWares33!==undefined);
+ const kinds=new Set(stock.map(o=>o.geometry.userData.marketWares33));
+ return kinds.size===5&&stock.length<=22&&stock.every(o=>o.isInstancedMesh&&!o.castShadow)&&basketMat33.map.image.width===384;
+})();
+checks.pazarKamera33=!cameraPoint(-2.28,1.24,6)&&cameraPoint(-2.28,1.75,6)&&!cameraPoint(-2.28,2.35,6);
+checks.pazarAyak33=!free(-2.28,6)&&!free(-1.76,4.46,1.61,.07)&&free(-1.17,6)&&validRoute([0,11],shelterStop32.to);
+
 checks.cumbaOyma31=(()=>{stream(0,11);const c=chunks.get('0,0');return carved31.image.width>=384&&c.p.children.some(o=>o.material===carvedWood31&&o.count===12)&&c.p.children.some(o=>o.geometry===brace31&&o.count===12)})();
 checks.cumbaYol31=validRoute([0,11],cumba31.to)&&validRoute(cumba31.to,[0,-28])&&free(0,-15.5)&&shelter(0,-15.5)===0;
 checks.cumbaOrtu31=(()=>{
