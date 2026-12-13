@@ -70,6 +70,9 @@ def main():
                 assert 'Fener Çeşmesi' in page.locator('#hint').inner_text()
                 page.locator('#clearPin').tap()
                 assert state()['marker'] is None
+                page.locator('#destination').select_option('Pazar Saçağı')
+                assert state()['routeName']=='Pazar Saçağı' and state()['marker']==[-1.17,6]
+                page.locator('#clearPin').tap()
                 page.locator('#destination').select_option('Cumba Sokağı')
                 assert state()['routeName']=='Cumba Sokağı' and state()['marker']==[0,-15.5]
                 page.locator('#clearPin').tap()
@@ -104,7 +107,7 @@ def main():
                     'camera_delta_radians': round(abs(turned['yaw']-moved['yaw']),3),
                     'pinch_zoom_delta': round(pinch['zoom']-turned['zoom'],2),
                     'low_cloth_vertices': pinch['capeVertices'],
-                    'named_destination_and_clear': True, 'promenade_route': True, 'balat_passage_route': True, 'eastern_pier_route': True, 'garden_vista_route': True, 'cumba_street_route': True, 'no_planar_pass_on_low': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
+                    'named_destination_and_clear': True, 'promenade_route': True, 'balat_passage_route': True, 'eastern_pier_route': True, 'garden_vista_route': True, 'cumba_street_route': True, 'market_shelter_route': True, 'no_planar_pass_on_low': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
                 (OUT/'touch-report.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report))
                 browser.close()

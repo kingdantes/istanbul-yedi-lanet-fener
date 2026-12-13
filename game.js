@@ -17,6 +17,7 @@ import plaster from './mat2.jpg'
 import silk from './mat3.jpg'
 import clouds from './fener-gece.webp'
 import quayAshlarURL27 from './rihtim-kesme-tas.webp'
+import canopyURL32 from './fener-pazar-kumasi.webp'
 import carvedURL31 from './fener-oyma-ahsap.webp'
 import halicTileURL30 from './halic-kiremit.webp'
 const $=id=>document.getElementById(id), V=T.Vector3,pi=Math.PI,{sin,cos,max,min,abs}=Math
@@ -25,7 +26,7 @@ async function boot(){
 let r=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'}),view=r.domElement
 view.id='view';view.tabIndex=-1;document.body.append(view)
 let scene=new T.Scene(),cam=new T.PerspectiveCamera(56,1,.045,450),loader=new T.TextureLoader()
-const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31].map(async u=>{
+const [rock,wood,lime,cloth,sky,tall,wideTree,porcelain,eagle,faceTex,hide,brocade,basalt,wool23,fountainRelief25,quayAshlar27,halicTiles30,carved31,canopy32]=await Promise.all([stone,boards,plaster,silk,clouds,slim,broad,iznik,emblem,faceURL,hideURL,brocadeURL,basalt22,wool23URL,fountainRelief25URL,quayAshlarURL27,halicTileURL30,carvedURL31,canopyURL32].map(async u=>{
 let t=await loader.loadAsync(u);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.MirroredRepeatWrapping;t.anisotropy=4;return t}))
 const nightRotation24=1.34;
 sky.mapping=T.EquirectangularReflectionMapping;scene.background=sky;scene.backgroundRotation.y=nightRotation24
@@ -294,6 +295,105 @@ function streetFront(p,w,h,bay,style,near){
  box(p,beam,u,2.55,.23,2.06,.29,.33)
  for(let j=-3;j<=3;j++)box(p,j%2?gold:oak,u+j*.25,2.55,.413,.105,.105,.04).rotation.z=pi/4
  }
+}
+const market32=[[-2.28,6,1],[2.3,-7,-1],[-2.35,-17,1],[9,-28,1],[-11,-28,-1]];
+const shelterStop32={name:'Pazar Saçağı',to:[-1.17,6]};
+const awningSpec32={span:1.73,back:-.82,front:1.27,hem:.23};
+function awningY32(u,v){
+ const a=awningSpec32,t=(v-a.back)/(a.front-a.back);
+ return 2.63-.266*t-.21*sin(pi*t)-.047*(1-(u/a.span)**2);
+}
+const awning32=(()=>{
+ const a=awningSpec32,g=new T.PlaneGeometry(a.span*2,a.front-a.back,18,12).rotateX(-pi/2);
+ const p=g.attributes.position;for(let i=0;i<p.count;i++){
+  const x=p.getX(i),v=p.getZ(i)+(a.front+a.back)/2;p.setXYZ(i,x,awningY32(x,v),v);
+ }
+ g.computeVertexNormals();return g;
+})();
+const hem32=(()=>{
+ const a=awningSpec32,g=new T.PlaneGeometry(a.span*2,.24,28,4);
+ const p=g.attributes.position,uv=g.attributes.uv;for(let i=0;i<p.count;i++){
+  const x=p.getX(i),t=1-uv.getY(i);p.setXYZ(i,x,awningY32(x,a.front)-t*(.19+.04*cos(x*14)),a.front+.025+.016*t*sin(x*7));
+ }
+ g.computeVertexNormals();return g;
+})();
+const marketFabric32=[0xa7897c,0x797c91].map(c=>{
+ const a=mat(c,canopy32,.85);a.side=T.DoubleSide;a.bumpMap=canopy32;a.bumpScale=.018;
+ a.onBeforeCompile=q=>{
+  q.uniforms.clothTime32=windClock;
+  q.vertexShader='uniform float clothTime32;\n'+q.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float gust32=clothTime32*2.0+instanceMatrix[3].x*1.7+instanceMatrix[3].z*.28;
+   float free32=sin(uv.x*3.14159)*max(.0,1.-uv.y);
+   transformed.y+=free32*(.029*sin(gust32+uv.x*8.)+.013*cos(gust32*1.44));
+   transformed.z+=free32*.043*sin(gust32*.83+uv.x*10.);
+  `);
+ };return a;
+});
+const awningTrim32=mat(0x937048,cloth,.89);awningTrim32.side=T.DoubleSide;
+const awningPole32=new T.CylinderGeometry(.053,.063,1,8);
+function marketRoof32(x,z,y=null){
+ const a=awningSpec32,pad=y===null?0:.11;
+ if(abs(x)>13||z>8||z< -30)return 0;
+ let high=0;
+ for(const [X,Z,side] of market32){
+  const u=side*(Z-z),v=side*(x-X);
+  if(abs(u)>a.span+pad||v<a.back-pad||v>a.front+pad)continue;
+  const h=awningY32(min(a.span,max(-a.span,u)),min(a.front,max(a.back,v)));
+  const low=v>=a.front-.11?h-a.hem:h;
+  if(y===null||y>=low-.125&&y<=h+.11)high=max(high,h+.043);
+ }
+ return high;
+}
+const eaveRain32=new Float32Array(market32.length*5*6);
+const eaveGeom32=new T.BufferGeometry();eaveGeom32.setAttribute('position',new T.BufferAttribute(eaveRain32,3).setUsage(T.DynamicDrawUsage));
+const eaveDrops32=new T.LineSegments(eaveGeom32,new T.LineBasicMaterial({color:0xa1bec5,transparent:true,opacity:.36,depthWrite:false}));
+eaveDrops32.frustumCulled=false;eaveDrops32.visible=false;scene.add(eaveDrops32);
+function marketDrips32(t){
+ let n=0;
+ if(quality>0&&precipitation.value>.16)for(let k=0;k<market32.length;k++){
+  const [x,z,side]=market32[k];
+  if((x-pos.x)**2+(z-pos.z)**2>19**2)continue;
+  for(let j=0;j<5;j++){
+   const u=(j-2)*.72,age=(t*(1.9+j*.08)+.167*j+.317*k)%1;
+   if(age>.76)continue;
+   const q=1.32+age*.10,X=x+side*q,Z=z-side*u,Y=awningY32(u,awningSpec32.front)-3.5*age*age;
+   eaveRain32[n++]=X;eaveRain32[n++]=max(.021,Y);eaveRain32[n++]=Z;
+   eaveRain32[n++]=X-side*.02;eaveRain32[n++]=max(.024,Y+.04+age*.12);eaveRain32[n++]=Z;
+  }
+ }
+ eaveDrops32.visible=n>0;eaveGeom32.setDrawRange(0,n/3);
+ if(n)eaveGeom32.attributes.position.needsUpdate=true;
+}
+function coveredStall32(p,bounds,ls,X,Z,side,kind){
+ const stall=group(p,X,0,Z);stall.rotation.y=side*pi/2;
+ bounds.push([X,Z,.66,1.62,2.36]);
+ const a=awningSpec32,f=marketFabric32[kind===1||kind===4?1:0];
+ mesh(stall,awning32,f,0,0,0);mesh(stall,hem32,f,0,0,0);
+ for(const u of [-1.54,1.54]){
+  for(const v of [-.60,.52]){
+   const h=awningY32(u,v);
+   mesh(stall,awningPole32,beam,u,h*.5,v,1,h,1);
+   box(stall,base,u,.085,v,.15,.17,.15);
+  }
+  for(const v of [-.75,.18,.98]){
+   const h=awningY32(u,v),distance=.38;
+   const brace=box(stall,oak,u,h-.17,v,.081,.10,distance);brace.rotation.x=.21;
+  }
+ }
+ for(const v of [-.78,1.252])box(stall,beam,0,awningY32(0,v)-.049,v,3.46,.067,.068);
+ for(let i=-9;i<=9;i++){
+  const u=i*.176,h=awningY32(u,a.front)-.208-.035*cos(u*14);
+  mesh(stall,slimCone,awningTrim32,u,h,a.front+.04,.031,.084,.03).rotation.z=pi;
+ }
+ box(stall,oak,0,.51,0,3.11,1.02,1.18);
+ for(const Y of [.24,.70,.99])box(stall,beam,0,Y,.605,3.12,.047,.075);
+ for(const u of [-1.46,0,1.46])box(stall,beam,u,.51,.616,.076,.92,.085);
+ box(stall,f,0,.72,.66,1.53,.49,.035);
+ merchandise(stall,kind);
+ const lx=1.34,lz=.894,ly=1.88;
+ box(stall,iron,lx,2.12,lz,.034,.46,.034);lamp(stall,lx,ly,lz);
+ const light=new V(X+side*lz,ly,Z-side*lx);light.power25=.69;ls.push(light);
 }
 function merchandise(p,kind){
  for(let k=-1;k<=1;k++){
@@ -1812,24 +1912,7 @@ if(i===0&&j===0){
   box(p,stoneKerb31,side*2.24,.007,-4.8,.077,.014,36.7);
  }
 
-let kind=0
-for(let [X,Z,side] of [[-2.28,6,1],[2.3,-7,-1],[-2.35,-17,1],[9,-28,1],[-11,-28,-1]]){
-let shop=group(p,X,0,Z);shop.rotation.y=side*pi/2
-bounds.push([X,Z,.66,1.62,2.36])
-for(let u of [-1,1])for(let v of [-1,1])box(shop,beam,u*1.5,1.18,v*.56,.084,2.36,.084)
-for(let k=0;k<13;k++){
-let m=k%2?[red,moss,brick,oak,roof][kind]:wall
-let shade=box(shop,m,(k-6)*.265,2.39,0,.267,.043,1.87)
-shade.rotation.x=.19
-if(k===6)shade.userData.cover=true
-box(shop,m,(k-6)*.265,2.12,.91,.267,.21,.055)
-mesh(shop,fruit,m,(k-6)*.265,2.016,.91,.131,.089,.032)}
-box(shop,oak,0,.52,0,3.11,1,1.18)
-box(shop,red,0,.75,.61,1.42,.64,.04)
-merchandise(shop,kind++)
-lamp(shop,1.36,1.79,.85)
-ls.push(new V(X+side*1.07,1.79,Z-side*1.36))
-}
+market32.forEach(([X,Z,side],kind)=>coveredStall32(p,bounds,ls,X,Z,side,kind));
 for(let X of [-24,24]){
 let wellZ=X>0?-28.86:-28;
 let a=group(p,X,0,wellZ)
@@ -1850,7 +1933,6 @@ p.updateMatrixWorld(true)
 p.traverse(o=>{
  if(!o.userData.cover)return
  let b=new T.Box3().setFromObject(o)
- if(o.scale.x===.267){b.min.z-=1.59;b.max.z+=1.59;b.min.y-=.22}
  covers.push(b)
 })
 batch(p)
@@ -1863,8 +1945,9 @@ const spatialKey=(x,z)=>x*4096+z
 const roofs=new Map()
 function overhead(x,z,y=null){
  let list=roofs.get(spatialKey(Math.floor(x/5),Math.floor(z/5)))
- if(!list)return 0
- let pad=y===null?0:.16,top=0
+ const market=marketRoof32(x,z,y);
+ if(!list)return market
+ let pad=y===null?0:.16,top=market
  for(let b of list){
  if(x<b.min.x-pad||x>b.max.x+pad||z<b.min.z-pad||z>b.max.z+pad)continue
  if(y===null||y>=b.min.y-pad&&y<=b.max.y+pad)top=max(top,b.max.y)
@@ -2541,6 +2624,7 @@ if(!big||local){
  g.fillStyle='#d3bc85';g.beginPath();g.arc(64,0,garden29.radius,0,pi*2);g.fill()}
 if(!big||local){
 g.fillStyle='#837360';g.fillRect(-2.87,-23.15,5.74,36.70);
+g.fillStyle='#9b624f';for(const [x,z,side] of market32)g.fillRect(side===1?x-.82:x-1.27,z-1.73,2.09,3.46);
 g.fillStyle='#77adab';g.fillRect(fountain25.x+.15,fountain25.z-.75,1.04,1.5);
 g.fillStyle='#9d8c72';g.fillRect(shoreWalk27.x0,shoreWalk27.z0,shoreWalk27.x1-shoreWalk27.x0,shoreWalk27.z1-shoreWalk27.z0);
 for(const [a,b] of shoreWalk27.rail){g.fillStyle='#c7b089';g.fillRect(a,-31.3,b-a,.5)}
@@ -2557,8 +2641,8 @@ if(local){
 if(!marker){g.lineWidth=.48;g.strokeStyle='#ead2a4';g.setLineDash([1,1])
 g.beginPath();g.moveTo(0,14);g.lineTo(0,-29);g.lineTo(15,-29);g.lineTo(15,-48);g.lineTo(-15,-48);g.lineTo(-15,-29);g.moveTo(0,0);g.lineTo(64,0);g.moveTo(0,0);g.lineTo(-58,0);g.lineTo(-58,-6);g.lineTo(-64,-6);g.lineTo(-64,-29);g.moveTo(0,14);g.lineTo(0,92);g.stroke();g.setLineDash([])}
 labels=[]
-const doors={[balatGate28.name]:balatGate28.to,[fountain25.name]:fountain25.to,[cumba31.name]:cumba31.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],...gardenTargets29,'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
-for(let [title,x,z] of [[cumba31.name,8,-16],[fountain25.name,8,2],[shoreWalk27.name,35,-23],[balatGate28.name,-31.2,-3.2],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],[gardenWest29.name,42,7],[gardenEast29.name,87,7],[gardenVista29.name,64,-18],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
+const doors={[shelterStop32.name]:shelterStop32.to,[balatGate28.name]:balatGate28.to,[fountain25.name]:fountain25.to,[cumba31.name]:cumba31.to,[shoreWalk27.name]:shoreWalk27.to,...eastLandmarks26,'Kırık Burç':[64,59],'Gedik':[83.5,59],'İskele':[15,-48],'Pazar':[0,-8],'Servili Köşk':[64,0],'Çinili Han':[-58,0],...gardenTargets29,'Kemerli Yokuş':[0,56],'Kubbeli Arasta':[-64,64],'Selvi Avlusu':[0,118],'Sessiz Hazire':[-64,118],'Çifte Hamam':[64,118]}
+for(let [title,x,z] of [[shelterStop32.name,-7,9],[cumba31.name,8,-16],[fountain25.name,8,2],[shoreWalk27.name,35,-23],[balatGate28.name,-31.2,-3.2],['Kayıkhane',64,-60],['Doğu İskelesi',79,-34],['Kırık Burç',58,55],['Gedik',84,66],['Haliç',-21,-48],['İskele',15,-51],['Pazar',-9,-8],['Servili Köşk',53,-9],['Balat',-21,14],['Çinili Han',-54,10],[gardenWest29.name,42,7],[gardenEast29.name,87,7],[gardenVista29.name,64,-18],['Kemerli Yokuş',0,56],['Kubbeli Arasta',-64,54],['Selvi Avlusu',0,118],['Sessiz Hazire',-64,118],['Çifte Hamam',64,118]]){
 if(abs(x-pos.x)>68.9||abs(z-pos.z)>68.9)continue
 g.font='5.1px Georgia';g.textAlign='center';g.fillStyle='#09131dee';let w=g.measureText(title).width+2;let spanX=68-w/2;x=max(pos.x-spanX,min(pos.x+spanX,x));z=max(pos.z-62,min(pos.z+66,z));if(doors[title])labels.push({name:title,x,z,w,to:doors[title]});g.fillRect(x-w/2,z-5,w,6.6);g.fillStyle='#ffdfac';g.fillStyle=doors[title]?'#9cebdc':'#ffdfac';g.fillText(title,x,z)}
 }}
@@ -2725,7 +2809,7 @@ hero.visible=dist>(portrait?.23:.58);skullMesh.geometry=dist<1.9?closeFace:walkF
 if(lightOrigin.distanceToSquared(pos)>1||quality!==lastLOD){
 lightOrigin.copy(pos);sun.position.copy(pos).add(new V(-10,31,-22));sun.target.position.copy(pos);sun.shadow.needsUpdate=true}
 streetLight(dt,t)
-weather(dt)
+weather(dt);marketDrips32(t)
 if(rain.visible){
 const [rainDX20,rainDZ20]=rainOffset20(pos.x-rainOrigin20.x,pos.z-rainOrigin20.z);rainOrigin20.copy(pos);rain.position.set(pos.x,0,pos.z)
 for(let i=1;i<rg.drawRange.count*3;i+=6){
@@ -2928,6 +3012,9 @@ checks.halicCati30=skylineRoof30.map.image.width>=384&&far.children.some(o=>o.is
 checks.halicCephe30=far.children.length<32&&far.children.every(o=>o.isInstancedMesh&&!o.castShadow)&&far.children.some(o=>o.geometry===skylineArch30&&o.material===skylineGlow30&&o.count>=48);
 checks.halicBakis30=skylineVisible30(64,-9,0)&&skylineVisible30(64,-9,-pi/2)&&!skylineVisible30(64,-9,pi)&&!skylineVisible30(0,131,0);
 checks.halicYagmur30=wm.uniforms.airWet30===precipitation&&ground.envMapIntensity===.105&&courtStone21.envMapIntensity===.105&&terrace.onBeforeCompile===ground.onBeforeCompile;
+checks.pazarTente32=(()=>{stream(0,11);const c=chunks.get('0,0');return marketFabric32[0].map.image.width>=384&&[awning32,hem32].every(g=>c.p.children.filter(o=>o.geometry===g).reduce((n,o)=>n+o.count,0)===5)})();
+checks.pazarAlti32=validRoute([0,11],shelterStop32.to)&&free(...shelterStop32.to)&&marketRoof32(...shelterStop32.to)>2.25&&marketRoof32(0,6)===0&&cameraPoint(-1.17,1.78,6)&&!cameraPoint(-1.17,2.31,6);
+checks.pazarSagak32=marketRoof32(1.08,-7)>2.25&&marketRoof32(2.3,-2)===0&&marketRoof32(-1.17,9)===0;
 checks.cumbaOyma31=(()=>{stream(0,11);const c=chunks.get('0,0');return carved31.image.width>=384&&c.p.children.some(o=>o.material===carvedWood31&&o.count===12)&&c.p.children.some(o=>o.geometry===brace31&&o.count===12)})();
 checks.cumbaYol31=validRoute([0,11],cumba31.to)&&validRoute(cumba31.to,[0,-28])&&free(0,-15.5)&&shelter(0,-15.5)===0;
 checks.cumbaOrtu31=(()=>{
@@ -3005,14 +3092,14 @@ checks.deckYagmur26=(()=>{
  return open&&isolated;
 })();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({marketDripSegments:eaveGeom32.drawRange.count/2,marketRoof:marketRoof32(pos.x,pos.z),reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
 $('hazire').onclick=()=>{reset();pos.set(-64,0,106);aim.set(-64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(-64,106);closeGameDialog22($('options'))};
 $('hamam').onclick=()=>{reset();pos.set(64,0,106);aim.set(64,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(64,106);closeGameDialog22($('options'))};
 for(const id of ['east','pier','han','water','gate','bazaar','slope','garden','home','selvi','hazire','hamam']){const el=$(id),jump=el.onclick;el.onclick=()=>{clearRoute25();jump();draw(false)}};
-const sites17={[cumba31.name]:cumba31.to,...eastLandmarks26,...gardenTargets29,[balatGate28.name]:balatGate28.to,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
+const sites17={[shelterStop32.name]:shelterStop32.to,[cumba31.name]:cumba31.to,...eastLandmarks26,...gardenTargets29,[balatGate28.name]:balatGate28.to,[shoreWalk27.name]:shoreWalk27.to,[fountain25.name]:fountain25.to,"Fener Pazarı":[0,-8],"Haliç İskelesi":[15,-48],"Çinili Han":[-58,0],"Servili Köşk":[64,0],"Kemerli Yokuş":[0,56],"Kubbeli Arasta":[-64,64],"Kırık Burç":[64,59],"Gedik":[83.5,59],"Selvi Avlusu":[0,118],"Sessiz Hazire":[-64,118],"Çifte Hamam":[64,118]};
 $('destination').onchange=()=>{let point=sites17[$('destination').value];if(point){localMap=true;chooseTarget(...point,$('destination').value);draw(true);draw(false)}$('destination').selectedIndex=0};
 $('map').tabIndex=0;$('map').setAttribute('role','button');$('map').setAttribute('aria-label','Yakın çevre haritasını aç');$('map').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$('map').onclick()}});
 function stopInput17(){stickOwner20=null;dashOwner21=null;keys={};joy=[0,0];run=false;vel.setScalar(0);pointers.clear();stick.firstChild.style.transform=''}
