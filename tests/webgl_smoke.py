@@ -27,7 +27,7 @@ try:
             checks = page.evaluate('window.sonuc')
             report['checks'] = checks
             assert checks and all(checks.values()), f'Scene assertions failed: {[k for k,v in checks.items() if not v]}'
-            for button, label, filename in [('home','Fener','fener'),('pier','Haliç İskelesi','iskele'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
+            for button, label, filename in [('home','Fener','fener'),('pier','Haliç İskelesi','iskele'),('east','Kayıkhane','kayikhane-yuksek'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
                 page.locator('#prefs').click()
                 page.locator('#'+button).click()
                 if label:
