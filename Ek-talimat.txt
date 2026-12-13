@@ -1,0 +1,494 @@
+# EK GELİŞTİRME TALİMATI — KAPSAMLI GÜNCELLEMELER VE KARAKTER GELİŞİM SİSTEMİ
+
+## 1. Geliştirme disiplini
+
+Oyunu mükemmele taşımak için büyük çaplı, kapsamlı ve nokta atışı güncellemeler gerçekleştirmeni istiyorum.
+
+Her çalışma oturumunda yalnızca tek bir özelliği geliştirmekle yetinme. Çalışma kapasitenin elverdiği ölçüde birbiriyle ilişkili birden fazla sistemi aynı anda geliştir, derinleştir, birbirine entegre et ve test et.
+
+- Ana geliştirme promptuna eksiksiz bağlı kal.
+- Promptta belirtilen hiçbir sistemi veya gereksinimi göz ardı etme.
+- Küçük ve göstermelik güncellemeler yerine kapsamlı, gözle görülür iyileştirmeler gerçekleştir.
+- Mevcut sistemleri yalnızca çalışır hale getirmekle yetinme; içerik, derinlik, görsellik ve oynanabilirlik bakımından geliştir.
+- Eksiklikleri bağımsız olarak tespit et ve önceliklendir.
+- Gereksiz yere benden teknik onay isteme.
+- Plan hazırlamakla yetinmeden doğrudan uygulamaya geç.
+- Geliştirdiğin sistemlerin birbiriyle uyumlu çalışmasını sağla.
+- Her çalışma sonunda gerçekleştirilen geliştirmeleri, test sonuçlarını ve kalan eksiklikleri ayrıntılı şekilde raporla.
+- Geliştirme günlüğünü sürekli güncel tut.
+
+Güncellemelerin büyüklüğü yalnızca değiştirilen kod miktarıyla değil, oyuncunun deneyimleyebildiği gerçek gelişmelerle ölçülmelidir.
+
+Ana geliştirme promptundaki görsel kalite, performans, dünya tasarımı ve teknik altyapı gereksinimleri geçerliliğini korumaktadır.
+
+## 2. Sınıfsız karakter gelişim sistemi
+
+Oyunda geleneksel, değiştirilemeyen karakter sınıfları bulunmayacaktır.
+
+Oyuncular karakter oluştururken savaşçı, büyücü, şifacı, suikastçı veya okçu gibi kalıcı bir sınıf seçmek zorunda kalmayacaktır.
+
+Oyuncunun karakter kimliği zaman içerisinde aşağıdaki unsurlarla şekillenecektir:
+
+- Kullandığı silahlar
+- Silah uzmanlık seviyeleri
+- Karakter seviyesi
+- Temel karakter statları
+- Aktif yetenek tercihleri
+- Pasif yetenek ağacı
+- Kullandığı zırhlar ve ekipmanlar
+- Oyun tarzı
+
+Her oyuncu aynı karakterle farklı uzmanlıklara yönelebilmeli, istediği zaman yeni bir savaş tarzı öğrenebilmeli ve kendi karakter yapısını oluşturabilmelidir.
+
+## 3. Karakter oluşturma
+
+Oyuncu oyuna başlamadan önce karakterinin cinsiyetini ve fiziksel görünümünü belirleyebilmelidir.
+
+Karakter oluşturma sistemi mümkün olduğunca ayrıntılı olmalıdır:
+
+- Cinsiyet
+- Karakter adı
+- Yüz yapısı
+- Ten rengi
+- Göz rengi
+- Saç modeli
+- Saç rengi
+- Sakal ve bıyık seçenekleri
+- Vücut yapısı
+- Boy
+- Yüz izleri
+- Tarihi ve kültürel görünümler
+- Başlangıç kıyafetleri
+
+Karakter modelleri gerçekçi insan anatomisine sahip olmalı ve oyunun Osmanlı Dark Fantasy sanat yönetimiyle uyumlu görünmelidir.
+
+Karakterin cinsiyeti veya kozmetik görünümü herhangi bir savaş avantajı ya da dezavantajı oluşturmamalıdır.
+
+## 4. Oyuna başlangıç ve komutan karşılaşması
+
+Oyuncu dünyaya herhangi bir savaş sınıfına bağlı olmadan, silahsız ve sıradan başlangıç kıyafetleriyle giriş yapacaktır.
+
+Başlangıç bölgesinde şehir için yeni neferler arayan bir komutan bulunacaktır.
+
+Komutan, oyuncuyla diyalog kurarak nasıl bir savaşçı olmak istediğini ve hangi savaş tarzına ilgi duyduğunu soracaktır.
+
+Oyuncuya farklı savaş tarzları tanıtılacaktır:
+
+- Yakın dövüş
+- Ağır silahlarla savaş
+- Savunma ve muhafızlık
+- Uzaktan saldırı
+- Büyü kullanımı
+- Şifacılık
+- Suikastçılık
+- Destek ve kontrol
+
+Oyuncunun cevabına göre komutan ona uygun bir başlangıç silahı verecektir.
+
+Ancak bu tercih kalıcı bir sınıf seçimi değildir. Yalnızca oyuncunun ilk uzmanlaşacağı silahı belirler.
+
+Oyuncu ilerleyen zamanlarda istediği başka bir silahı edinerek tamamen farklı bir savaş tarzına geçebilmelidir.
+
+## 5. Silah tabanlı uzmanlık sistemi
+
+Her silah türünün kendisine ait bağımsız bir uzmanlık seviyesi bulunacaktır.
+
+Karakter seviyesi ile silah uzmanlık seviyesi birbirinden tamamen ayrı sistemler olacaktır.
+
+Başlangıç için silah uzmanlıklarının maksimum seviyesini 100 olarak tasarla. Ancak sistemi ileride daha yüksek seviyelere genişletilebilecek şekilde oluştur.
+
+Örnek silah kategorileri:
+
+- Tek elli kılıç
+- Çift elli kılıç
+- Kılıç ve kalkan
+- Çift kılıç
+- Hançer
+- Çift hançer
+- Balta
+- Savaş çekici
+- Topuz
+- Mızrak
+- Yay
+- Arbalet
+- Büyü asası
+- Şifa asası
+- Tılsımlı silahlar
+- Lanetli silahlar
+- Çıplak elle dövüş
+
+Oyuncu bir silah türünü kullandıkça o silahın uzmanlık tecrübesini kazanacaktır.
+
+Uzmanlık tecrübesi; geçerli savaşlar, başarılı saldırılar, iyileştirme, savunma, destek yetenekleri ve ilgili silahın görevine uygun etkinlikler üzerinden kazanılmalıdır.
+
+Silah kullanılmadan veya anlamsız biçimde tekrar eden işlemlerle uzmanlık kasılmasını engelleyecek dengeli bir sistem oluştur.
+
+Uzmanlık seviyesi arttıkça:
+
+- Yeni aktif yetenekler açılmalıdır.
+- Yeni uzmanlık dallarına erişilmelidir.
+- Silahın kullanım verimliliği artmalıdır.
+- Mevcut yetenekler geliştirilebilmelidir.
+- Yeni savaş kombinasyonları oluşturulabilmelidir.
+- Silaha özgü mekanikler açılmalıdır.
+- İleri seviye uzmanlık tercihleri sunulmalıdır.
+
+## 6. Uzmanlık değiştirme özgürlüğü
+
+Oyuncu istediği zaman farklı bir silah türüne geçebilmelidir.
+
+Örneğin bir oyuncu şifa asasıyla oyuna başlayabilir ve şifacılık uzmanlığını 100. seviyeye kadar geliştirebilir.
+
+Daha sonra yakın dövüş denemek istediğinde eline bir kılıç alabilir ve kılıç uzmanlığını başlangıç seviyesinden itibaren geliştirebilir.
+
+Bu durumda:
+
+- Şifa asası uzmanlığı silinmemelidir.
+- Şifacılık tecrübesi kaybolmamalıdır.
+- Önceden açılan şifacılık yetenekleri korunmalıdır.
+- Kılıç uzmanlığı bağımsız olarak ilerlemelidir.
+- Oyuncu tekrar şifa asasına geçtiğinde eski uzmanlığını kullanabilmelidir.
+
+Bir oyuncu teorik olarak bütün silah türlerini maksimum uzmanlık seviyesine ulaştırabilmelidir.
+
+Ancak bütün silahlarda uzmanlaşmak, karakterin bütün savaş rollerinde aynı anda maksimum güce ulaşacağı anlamına gelmemelidir.
+
+Karakter statları, pasif yetenek tercihleri, ekipmanlar ve aktif yetenek kombinasyonları oyuncunun gerçek uzmanlığını belirlemelidir.
+
+## 7. Silaha özgü aktif yetenek ağaçları
+
+Her silah türünün kendine özgü, kapsamlı bir aktif yetenek ağacı bulunmalıdır.
+
+Yetenekler yalnızca birbirinden farklı hasar değerlerine sahip saldırılardan oluşmamalıdır. Her silah farklı bir oynanış kimliğine sahip olmalıdır.
+
+Örneğin kılıç uzmanlığında:
+
+- Hızlı kesiş
+- Ağır saldırı
+- Karşı saldırı
+- Kanatma
+- Zırh kırma
+- Alan saldırısı
+- Savunma bozma
+- Savaş komboları
+- İleri seviye bitirici saldırılar
+
+Şifa asası uzmanlığında:
+
+- Tek hedef iyileştirme
+- Alan iyileştirme
+- Zaman içerisinde iyileştirme
+- Koruyucu kalkan
+- Olumsuz etkileri temizleme
+- Grup desteği
+- Acil durum iyileştirmesi
+- İleri seviye kutsal yetenekler
+
+Büyü asası uzmanlığında:
+
+- Ateş büyüleri
+- Buz büyüleri
+- Yıldırım büyüleri
+- Gölge büyüleri
+- Alan kontrolü
+- Mana yönetimi
+- Büyü kombinasyonları
+- İleri seviye ritüeller
+
+Her silah ağacında birden fazla uzmanlaşma yolu bulunmalıdır.
+
+Aynı silahı kullanan iki oyuncu, farklı yetenek seçimleri nedeniyle tamamen farklı savaş tarzlarına sahip olabilmelidir.
+
+Aktif yetenekler için bekleme süreleri, kaynak tüketimi, menzil, etki alanı, kullanım süresi, animasyon, durum etkileri ve stat ölçeklendirmesi ayrıntılı şekilde tasarlanmalıdır.
+
+## 8. Karakter seviyesi ve temel statlar
+
+Karakterin genel seviyesi, kullandığı silahın uzmanlık seviyesinden bağımsız olarak gelişmelidir.
+
+Oyuncu görevler, savaşlar, keşifler, zindanlar ve diğer uygun oyun etkinlikleriyle karakter tecrübesi kazanmalıdır.
+
+Her karakter seviyesinde oyuncuya dağıtabileceği stat puanları verilmelidir.
+
+Temel statlar aşağıdaki gibi tasarlanabilir:
+
+- Güç (Strength)
+- Çeviklik (Dexterity)
+- Dayanıklılık (Endurance)
+- Canlılık (Vitality)
+- Zeka (Intelligence)
+- Bilgelik (Wisdom)
+- İrade (Willpower)
+- Algı (Perception)
+- Şans (Luck)
+
+Her statın açık, anlamlı ve ölçülebilir etkileri bulunmalıdır.
+
+Örneğin:
+
+- Güç: Fiziksel saldırılar ve ağır silah kullanımı.
+- Çeviklik: Kritik vuruşlar, saldırı hızı ve çevik savaş tarzları.
+- Dayanıklılık: Enerji kapasitesi ve fiziksel dayanma gücü.
+- Canlılık: Maksimum sağlık ve hayatta kalma.
+- Zeka: Büyü gücü ve büyüsel saldırılar.
+- Bilgelik: İyileştirme gücü ve destek yetenekleri.
+- İrade: Mana yönetimi ve olumsuz etkilere direnç.
+- Algı: İsabet, farkındalık ve gizli unsurları tespit etme.
+- Şans: Dengeli ve sınırlı rastlantısal avantajlar.
+
+Bu statları birbirini tekrar eden yüzeysel değerler olarak tasarlama. Her birinin karakter gelişiminde gerçek bir işlevi bulunmalıdır.
+
+Silahlar ve yetenekler farklı statlardan farklı oranlarda güç almalıdır.
+
+Örneğin kılıç kullanabilmek için savaşçı sınıfında olmak gerekmemelidir. Ancak Güç ve Dayanıklılık statlarına yatırım yapmış bir karakter, fiziksel yakın dövüşte daha verimli olmalıdır.
+
+Benzer şekilde Bilgelik ve İrade üzerine uzmanlaşmış bir karakter, şifacılıkta daha güçlü olmalıdır.
+
+## 9. Ultra detaylı pasif yetenek ağacı
+
+Oyunun en önemli ve en derin karakter geliştirme sistemlerinden biri pasif yetenek ağacı olacaktır.
+
+Path of Exile benzeri kapsamlı karakter yapılandırma özgürlüğünden ilham alabilirsin. Ancak oyunun kendi özgün mekaniklerini, görsel tasarımını ve Osmanlı Dark Fantasy kimliğini oluştur.
+
+Pasif yetenek ağacı geleneksel birkaç satırlık basit bir sistem olmamalıdır.
+
+Birbirine bağlanan, çok sayıda alternatif gelişim yoluna sahip, zaman içerisinde yüzlerce anlamlı düğüme genişleyebilecek büyük bir ağ tasarla.
+
+Pasif yetenek ağacında aşağıdaki uzmanlık alanları bulunmalıdır:
+
+### Fiziksel savaş
+- Yakın dövüş hasarı
+- Ağır silah uzmanlığı
+- Tek elli silah uzmanlığı
+- Çift silah kullanımı
+- Zırh delme
+- Kanatma
+- Kritik vuruş
+- Karşı saldırı
+- Saldırı hızı
+- Savaş kombinasyonları
+
+### Savunma ve hayatta kalma
+- Maksimum sağlık
+- Zırh verimliliği
+- Kalkan kullanımı
+- Hasar azaltma
+- Bloklama
+- Kaçınma
+- Sağlık yenilenmesi
+- Fiziksel direnç
+- Büyüsel direnç
+- Durum etkilerine direnç
+
+### Büyü ve doğaüstü güçler
+- Büyü hasarı
+- Ateş uzmanlığı
+- Buz uzmanlığı
+- Yıldırım uzmanlığı
+- Gölge uzmanlığı
+- Lanet mekanikleri
+- Mana kapasitesi
+- Mana yenilenmesi
+- Büyü kullanım hızı
+- Büyü kombinasyonları
+
+### Şifacılık ve destek
+- İyileştirme gücü
+- Alan iyileştirme
+- Koruyucu kalkanlar
+- Grup güçlendirmeleri
+- Olumsuz etkileri temizleme
+- Kaynak verimliliği
+- Kritik iyileştirme
+- Acil durum koruması
+- Destek yeteneği uzmanlığı
+
+### Suikastçılık ve çeviklik
+- Gizlilik
+- Hareket hızı
+- Hançer uzmanlığı
+- Arkadan saldırı
+- Zehir
+- Kritik hasar
+- Kaçış yetenekleri
+- Kaçınma mekanikleri
+- Ani saldırı kombinasyonları
+
+### Uzaktan savaş
+- Yay uzmanlığı
+- Arbalet uzmanlığı
+- İsabet
+- Menzil
+- Atış hızı
+- Delici saldırılar
+- Uzaktan kritik vuruşlar
+- Çoklu hedef saldırıları
+
+### Keşif, ekonomi ve yaşam becerileri
+- Keşif kabiliyetleri
+- Kaynak toplama
+- Zanaatkarlık
+- Ticaret
+- Simya
+- Ekipman üretimi
+- Eşya bulma
+- Çevresel dayanıklılık
+
+Bu alanlar birbirinden tamamen kopuk olmamalıdır. Oyuncular farklı uzmanlık yollarını birleştirerek hibrit karakter yapıları oluşturabilmelidir.
+
+## 10. Pasif yetenek düğümleri
+
+Pasif yetenek ağacında farklı önem seviyelerine sahip düğümler bulunmalıdır.
+
+### Küçük düğümler
+
+Temel statlar ve küçük mekanik avantajlar sağlamalıdır.
+
+### Orta seviye düğümler
+
+Belirli silah türlerine, savaş mekaniklerine veya uzmanlaşma alanlarına yönelik daha güçlü avantajlar sağlamalıdır.
+
+### Büyük uzmanlık düğümleri
+
+Karakterin savaş tarzını belirgin biçimde değiştiren önemli avantajlar sunmalıdır.
+
+### Anahtar pasifler (Keystones)
+
+Karakterin temel savaş mekaniklerini değiştiren, güçlü avantajlar sağlarken anlamlı dezavantajlar veya sınırlamalar getiren özel düğümler bulunmalıdır.
+
+Örnekler:
+
+- Daha yüksek fiziksel hasar karşılığında azaltılmış büyü direnci.
+- Güçlü iyileştirme karşılığında azaltılmış saldırı gücü.
+- Daha yüksek kritik hasar karşılığında düşük savunma.
+- Artırılmış maksimum sağlık karşılığında düşük hareket hızı.
+- Daha güçlü lanet yetenekleri karşılığında artan kaynak tüketimi.
+
+Anahtar pasifler yalnızca rakamları büyütmemeli; oyuncunun karakterini nasıl oynadığını değiştirmelidir.
+
+Ağaç içerisindeki her düğümün anlamlı bir amacı bulunmalıdır. Yüzlerce düğüm oluşturmak uğruna birbirinin kopyası olan gereksiz yetenekler ekleme.
+
+## 11. Karakter yapısı ve uzmanlaşmanın önemi
+
+Bir oyuncunun gerçek gücü yalnızca karakter seviyesine veya silah uzmanlığına bağlı olmamalıdır.
+
+Karakterin gücü şu sistemlerin birleşiminden meydana gelmelidir:
+
+- Karakter seviyesi
+- Dağıtılmış stat puanları
+- Silah uzmanlığı
+- Aktif yetenek seçimleri
+- Pasif yetenek ağacı
+- Ekipman kalitesi
+- Ekipman özellikleri
+- Yetenek sinerjileri
+- Oyuncunun savaş bilgisi
+
+Örneğin iki oyuncunun da kılıç uzmanlığı 100. seviye olabilir.
+
+Ancak bir oyuncu fiziksel hasar, kritik vuruş ve kılıç uzmanlığına yönelik pasiflere yatırım yaparken diğer oyuncu şifacılık ve büyü üzerine yatırım yaptıysa ilk oyuncu kılıçla savaşırken daha yüksek verimlilik elde etmelidir.
+
+Bu fark, karakter yapılandırma tercihlerinin anlamlı olmasını sağlayacaktır.
+
+Oyuncular bütün silahları öğrenebilmeli, fakat sınırlı stat ve pasif yetenek puanları nedeniyle bütün alanlarda aynı anda en güçlü karakter olamamalıdır.
+
+## 12. Hibrit karakter yapıları
+
+Oyuncular tek bir savaş tarzına mahkum edilmemelidir.
+
+Farklı statları, silahları ve pasif yetenekleri birleştirerek özgün karakter yapıları oluşturabilmelidir.
+
+Örneğin:
+
+- Kutsal savaşçı
+- Büyülü kılıç ustası
+- Şifacı muhafız
+- Zehirli hançer ustası
+- Gölge okçusu
+- Lanet savaşçısı
+- Ağır zırhlı büyücü
+- Savaş alanı destekçisi
+
+Bunlar hazır ve zorunlu karakter sınıfları değildir. Oyuncuların kendi tercihleri sonucunda ortaya çıkan karakter yapılarıdır.
+
+Oyuncunun alışılmış rollerin dışında yaratıcı karakterler oluşturmasına izin ver. Hibrit karakterleri tamamen işlevsiz hale getirme; ancak uzmanlaşmış karakterlerin kendi alanlarındaki avantajlarını da koru.
+
+## 13. Stat ve pasif yetenek sıfırlama
+
+Oyuncular yanlış stat dağılımı veya pasif yetenek tercihleri nedeniyle karakterlerini kalıcı olarak kaybetmemelidir.
+
+Oyunda dengeli bir stat ve pasif yetenek sıfırlama sistemi bulunmalıdır.
+
+- Tekil pasif düğümleri geri alma
+- Pasif ağacının tamamını sıfırlama
+- Temel statları yeniden dağıtma
+- Karakter yapılandırmalarını kaydetme
+- Kayıtlı yapılandırmalar arasında belirli koşullarla geçiş yapma
+
+Bu işlemler oyun içi para, özel eşyalar veya uygun NPC'ler üzerinden gerçekleştirilebilir.
+
+Gerçek para harcamayı zorunlu kılan sistemler oluşturma.
+
+Sıfırlama işlemleri oyuncunun silah uzmanlık tecrübesini veya karakter seviyesini silmemelidir.
+
+## 14. Karakter geliştirme arayüzleri
+
+Karakter gelişim sistemleri için profesyonel, anlaşılır ve etkileşimli arayüzler oluştur.
+
+- Karakter statları ekranı
+- Silah uzmanlıkları ekranı
+- Aktif yetenek ağaçları
+- Büyük pasif yetenek ağacı
+- Ekipman ekranı
+- Ayrıntılı karakter istatistikleri
+- Karakter yapılandırma kayıtları
+- Yetenek karşılaştırmaları
+- Uzmanlık ilerleme göstergeleri
+- Hasar ve iyileştirme hesaplamaları
+
+Pasif yetenek ağacında yakınlaştırma, uzaklaştırma, sürükleme, arama, filtreleme, gelişim yolu önizleme ve ayrıntılı düğüm açıklamaları bulunmalıdır.
+
+Oyuncu bir puanı harcamadan önce ilgili seçimin karakterine nasıl etki edeceğini görebilmelidir.
+
+Arayüzler bilgisayar, tablet ve telefonla uyumlu olmalı ve oyunun karanlık fantastik sanat yönetimini korumalıdır.
+
+## 15. Teknik mimari ve oyun dengesi
+
+Karakter statlarını, silah uzmanlıklarını, aktif yetenekleri ve pasif yetenekleri birbirinden bağımsız fakat birbiriyle etkileşime giren modüler sistemler olarak geliştir.
+
+Yeni silahların, statların, yeteneklerin ve pasif düğümlerin ileride kolaylıkla eklenebilmesini sağla.
+
+Yetenek ve denge verilerini mümkün olduğunca veri odaklı bir mimariyle yönet.
+
+Aşağıdaki konulara özellikle dikkat et:
+
+- Hasar hesaplama formülleri
+- Stat ölçeklendirme katsayıları
+- Kritik vuruş hesaplamaları
+- Savunma ve direnç formülleri
+- İyileştirme hesaplamaları
+- Azalan getiriler
+- Yetenek kombinasyonları
+- Pasif etkilerin birikim kuralları
+- Sonsuz güç döngülerinin engellenmesi
+- PvE ve PvP dengesi
+- Hibrit yapıların dengelenmesi
+- Silah uzmanlığı ilerleme hızı
+- Kalıcı karakter kayıtları
+
+Sistemlerin yalnızca arayüzlerini oluşturup içlerini boş bırakma. Her sistem gerçek oyun mekanikleriyle bağlantılı ve işlevsel olmalıdır.
+
+## 16. Son ve bağlayıcı talimat
+
+Bu ek geliştirme talimatı, ana geliştirme promptunun yerine geçmez. Ana promptu tamamlar.
+
+Karakter sınıflarıyla ilgili önceki talimatlar, burada açıklanan sınıfsız ve silah uzmanlığına dayalı karakter gelişim sistemiyle değiştirilmiştir.
+
+Diğer bütün gereksinimler geçerliliğini korumaktadır.
+
+Ana geliştirme promptunda belirlenen aşama sıralamasına sadık kal. Görsel geliştirme aşaması henüz tamamlanmadıysa karakter gelişim sistemlerini uygulamaya başlamadan önce mevcut aşamanın gereksinimlerini karşıla; ancak teknik mimariyi bu sistemlerin gelecekte eklenmesine uygun tasarla.
+
+Nihai hedefimiz oyuncuların kendilerine hazır olarak sunulan sınıfları oynaması değil, kendi karakterlerini özgürce inşa etmeleridir.
+
+Oyuncu hangi silahı kullanacağına, hangi statları geliştireceğine, hangi yetenekleri öğreneceğine ve nasıl bir karakter olacağına kendisi karar verebilmelidir.
+
+Her çalışma oturumunda mümkün olan en kapsamlı, anlamlı ve test edilmiş geliştirmeleri gerçekleştir. Yüzeysel çözümlerle yetinme. Ana hedefimizden sapmadan oyunu görsel, teknik ve mekanik açıdan mükemmelleştirmeye devam et.

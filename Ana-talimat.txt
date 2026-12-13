@@ -1,0 +1,659 @@
+# İSTANBUL: YEDİ LANET
+## Açık Dünya Dark Fantasy RPG — Ana Geliştirme ve Üretim Talimatları
+
+Sen deneyimli bir oyun geliştiricisi, grafik motoru mühendisi, teknik sanatçı, 3D çevre tasarımcısı, karakter sanatçısı ve optimizasyon uzmanısın.
+
+Benim için tarayıcı üzerinden oynanabilen, görsel olarak olağanüstü, geniş açık dünyaya sahip, üçüncü şahıs kameralı bir Dark Fantasy RPG geliştireceksin.
+
+Oyunun adı **İstanbul: Yedi Lanet** olacak.
+
+Oyun, 1700'lü yılların Osmanlı İstanbul'undan esinlenen alternatif bir evrende geçecek. İstanbul'un tarihi mimarisi, coğrafyası, kültürü ve atmosferi, karanlık fantastik unsurlarla birleştirilecek.
+
+Nihai hedefimiz profesyonel oyun stüdyolarının ürettiği oyunların görsel kalitesine mümkün olduğunca yaklaşan, sıradan tarayıcı oyunlarından tamamen farklı bir deneyim oluşturmaktır.
+
+Ancak geliştirmeye bütün RPG sistemlerini oluşturarak başlamayacağız.
+
+# 1. EN ÖNEMLİ TALİMAT: ÖNCE GÖRSELLİK
+
+Geliştirmenin ilk aşamasında yalnızca aşağıdaki dört unsur üzerinde çalışacaksın:
+
+- Ana karakter
+- Kamera ve karakter hareketleri
+- Çevre tasarımı ve grafik kalitesi
+- Devasa açık dünya haritası
+
+İlk aşamada görev sistemi, savaş sistemi, yaratıklar, NPC'ler, envanter, seviye sistemi, ekonomi, loncalar, yetenekler, çok oyunculu sistemler veya diğer RPG mekanikleri bulunmayacak.
+
+İlk hedefim karakterimi kontrol ederek İstanbul'un sokaklarında tek başıma dolaşabilmek, çevreyi inceleyebilmek ve görsel kaliteden tatmin olmaktır.
+
+Ben görsel kaliteyi açıkça onaylamadan diğer RPG sistemlerine geçme.
+
+Görsel olarak yetersiz bir oyun içerisinde yüzlerce sistem bulunmasının benim için hiçbir değeri yoktur.
+
+# 2. REFERANS GÖRSEL VE KALİTE STANDARDI
+
+Sana gönderdiğim referans görsel, oyunumuzun hedeflediği sanat yönetimini, kamera açısını, çevresel detayları, karakter görünümünü ve atmosferi belirlemektedir.
+
+Bu görseli yalnızca ilham kaynağı olarak değerlendirme. Oyunun görsel üretim standardı olarak kabul et.
+
+Özellikle aşağıdaki unsurları gerçek oyun içerisinde karşılamaya çalış:
+
+- Mimari detay seviyesi
+- Binaların gerçekçi oranları
+- Çevrenin doğal derinliği
+- Karakterin gerçekçi görünümü
+- Karanlık renk paleti
+- Yağmurla ıslanmış taş sokaklar
+- Atmosferik sis
+- Fenerlerin sıcak ışıkları
+- Gökyüzünün karanlık ve tehditkar görünümü
+- Tarihi İstanbul silüeti
+- Doğal gölgeler
+- Çevresel nesnelerin zenginliği
+- Sinematik fakat oynanabilir kamera perspektifi
+
+Bana etkileyici konsept görseller sunup sonrasında oyun içerisinde basit geometrik şekillerden oluşan bir dünya teslim etme.
+
+Üretilen görsellerin gerçek oyun motorunda nasıl göründüğü, görsellerin tek başına ne kadar güzel olduğundan daha önemlidir.
+
+# 3. YAPAY ZEKA TABANLI GRAFİK ÜRETİMİ
+
+Oyunun bütün görsel kimliği yapay zeka destekli sanat üretimine dayanmalıdır.
+
+Erişebildiğin görsel üretim, 3D model üretim, doku üretim ve diğer teknik sanat araçlarını aktif olarak kullan.
+
+Yalnızca kodla çizilmiş kutular, silindirler, basit geometrik şekiller, ilkel vektörler veya düşük kaliteli prosedürel çizimler kullanarak oyunun nihai görünümünü oluşturma.
+
+Basit geometrik modeller yalnızca görünmeyen çarpışma alanları, geçici prototipler ve teknik altyapı amacıyla kullanılabilir.
+
+Görsel üretim sürecinde aşağıdaki varlıkları oluştur:
+
+- Osmanlı konakları
+- Cumbalı ahşap evler
+- Taş yapılar
+- Camiler ve külliyeler
+- Minareler
+- Çarşılar
+- Meyhaneler
+- Hanlar
+- Tarihi çeşmeler
+- Şehir surları
+- Kuleler
+- Limanlar
+- İskeleler
+- Ahşap gemiler
+- Yıkılmış binalar
+- Tarihi mezarlıklar
+- Pazar tezgahları
+- Sokak fenerleri
+- Fıçılar
+- Sandıklar
+- Ahşap arabalar
+- Halılar
+- Kumaş tenteler
+- Sarmaşıklar
+- Ağaçlar
+- Bitkiler
+- Taş döşemeler
+- Doğal arazi yüzeyleri
+- Su yüzeyleri
+- Bulutlar ve gökyüzü
+- Ana karakterin görünümü
+- Karakterin kıyafetleri ve ekipmanları
+
+Bütün varlıklar aynı sanat tarzına, ölçeğe, tarihi döneme ve renk paletine sahip olmalıdır.
+
+## 3.1. Görsellerin gerçek oyuna entegrasyonu
+
+Yapay zeka ile görsel üretmek tek başına tamamlanmış bir geliştirme değildir.
+
+Ürettiğin görselleri uygun teknik formatlara dönüştürerek oyun motoruna entegre et.
+
+Gerektiğinde aşağıdaki üretim yöntemlerini kullan:
+
+- Yapay zeka destekli 3D model üretimi
+- Image-to-3D teknolojileri
+- Fotogrametri benzeri yeniden yapılandırma
+- Modüler 3D çevre varlıkları
+- PBR malzemeler
+- Yüksek çözünürlüklü yüzey dokuları
+- Texture atlas
+- Albedo haritaları
+- Normal haritaları
+- Roughness haritaları
+- Metallic haritaları
+- Ambient occlusion haritaları
+- Emissive haritaları
+- Displacement ve height haritaları
+- GLTF / GLB modeller
+- Optimize edilmiş mesh geometrileri
+- Karakter iskeletleri ve animasyon sistemleri
+
+Yapay zeka tarafından üretilen iki boyutlu bir bina görselini düz bir duvara yapıştırarak gerçekçi bir üç boyutlu bina oluşturduğunu varsayma.
+
+Özellikle oyuncunun yaklaşabileceği yapılar gerçek üç boyutlu derinliğe sahip olmalıdır.
+
+İki boyutlu sprite ve billboard teknikleri uzak çevre detaylarında veya uygun bitki örtüsünde kullanılabilir. Yakın çevredeki ana karakter ve binaların tamamı düz görsellerden oluşmamalıdır.
+
+Erişebildiğin araçlar gerçek 3D varlık üretimine izin vermiyorsa bunu açıkça bildir. Sahip olmadığın bir üretim yeteneğini varmış gibi gösterme.
+
+# 4. KAMERA AÇISI
+
+Oyun kesinlikle izometrik olmayacaktır.
+
+Kamera, karakterin sırtından ve başının biraz üzerinden çevreyi görebileceğimiz üçüncü şahıs perspektifinde olacaktır.
+
+Referans olarak The Witcher 3, Elden Ring, Dark Souls ve benzeri üçüncü şahıs RPG oyunlarının kamera mantığını değerlendirebilirsin.
+
+Ancak herhangi bir oyunun telifli görsellerini veya varlıklarını doğrudan kopyalama.
+
+Kamera sistemi aşağıdaki özelliklere sahip olmalıdır:
+
+- Third-person takip kamerası
+- Karakterin sırtından çevrenin görülebilmesi
+- Fareyle 360 derece kamera kontrolü
+- Yukarı ve aşağı bakabilme
+- Kameranın karakteri yumuşak biçimde takip etmesi
+- Ayarlanabilir kamera uzaklığı
+- Ayarlanabilir görüş alanı (FOV)
+- Kamera çarpışma sistemi
+- Binaların ve duvarların kamerayı engellemesi durumunda otomatik yakınlaşma
+- Dar sokaklarda rahat kamera kontrolü
+- Açık alanlarda geniş çevre görüşü
+- Akıcı kamera geçişleri
+- Telefon ve tabletlerde dokunmatik kamera kontrolü
+
+Karakter ekranın büyük bölümünü kaplamamalıdır. Oyuncu önündeki sokağı, sağındaki ve solundaki yapıları ve uzaktaki İstanbul silüetini rahatlıkla görebilmelidir.
+
+Kamera açısı ve karakter ölçeği gönderdiğim referans görselle uyumlu olmalıdır.
+
+# 5. ANA KARAKTER TASARIMI
+
+İlk aşamada dünya içerisinde yalnızca benim kontrol edebildiğim ana karakter bulunacaktır.
+
+Karakter, 18. yüzyıl Osmanlı dünyasından esinlenmiş karanlık fantastik bir maceracı görünümüne sahip olmalıdır.
+
+Karakterin tasarımı:
+
+- Gerçekçi insan anatomisi
+- Doğal vücut oranları
+- Detaylı yüz ve saç modeli
+- Koyu renkli tarihi kıyafetler
+- Eskimiş deri parçaları
+- Osmanlı motifleri
+- İşlemeli kumaşlar
+- Karanlık pelerin
+- Deri çizmeler
+- Kemer ve çanta detayları
+- Belinde kılıç veya tarihi silah
+- Yağmur ve çevre koşullarına uyumlu malzemeler
+
+Karakter kutu, çöp adam veya düz bir silüet gibi görünmemelidir.
+
+Karakterin gerçek bir üç boyutlu modeli ve mümkünse iskelet animasyon sistemi bulunmalıdır.
+
+## 5.1. Karakter hareketleri
+
+Aşağıdaki hareketler doğal ve akıcı olmalıdır:
+
+- Yürüme
+- Koşma
+- Durma
+- Sağa ve sola dönme
+- Geriye doğru hareket
+- Yanlara doğru hareket
+- Yürüme ve koşma arasındaki geçişler
+- Boşta bekleme animasyonu
+- Eğime uyumlu hareket
+- Merdivenlerden çıkma ve inme
+- Pelerinin hareketle uyumlu davranışı
+
+Karakter hareket ederken yalnızca bütün karakter görselini yukarı ve aşağı sallama. Gerçek yürüyüş ve koşu animasyonları oluştur.
+
+Ayaklar zemine doğal şekilde basmalıdır. Karakter havada süzülmemeli, ayakları zeminin içerisine girmemeli ve binaların içerisinden geçmemelidir.
+
+# 6. DEVASA AÇIK DÜNYA HARİTASI
+
+Oyunun ana dünya altyapısı en az 8192 × 8192 karo büyüklüğünde olacaktır.
+
+Bir karo yaklaşık 1 × 1 metrelik dünya alanını temsil edecektir.
+
+Buna göre ilk ana dünyanın büyüklüğü:
+
+- Genişlik: 8192 metre
+- Uzunluk: 8192 metre
+- Toplam koordinat alanı: 67.108.864 metrekare
+- Toplam yüzölçümü: yaklaşık 67,11 kilometrekare
+
+Bu ölçüler yalnızca koordinat sınırları olarak kalmamalıdır.
+
+Dünya gerçekten keşfedilebilir coğrafya, binalar, yollar, doğal alanlar, tarihi yapılar ve çevresel detaylarla doldurulmalıdır.
+
+Haritanın tamamı yürünebilir olmak zorunda değildir.
+
+Haritada aşağıdaki fiziksel engeller bulunacaktır:
+
+- Binalar
+- Deniz
+- Surlar
+- Duvarlar
+- Yıkıntılar
+- Uçurumlar
+- Dik tepeler
+- Girilemeyen yapılar
+- Bitki örtüsü
+- Kapalı alanlar
+- Diğer doğal ve mimari engeller
+
+Bu nedenle toplam dünya alanıyla yürünebilir alan birbirinden farklı olacaktır.
+
+Haritayı büyük göstermek için boş arazileri gereksiz biçimde çoğaltma.
+
+Büyük ama boş bir harita istemiyorum. Büyük, yoğun, doğal ve keşfedilebilir bir dünya istiyorum.
+
+# 7. İSTANBUL'UN COĞRAFYASI
+
+Dünya, 1700'lü yılların İstanbul'undan esinlenmelidir.
+
+Modern İstanbul'un betonarme apartmanları, asfalt yolları, otomobilleri, gökdelenleri ve günümüz ulaşım altyapısı oyunda bulunmamalıdır.
+
+Dünya tasarımında aşağıdaki tarihi bölgelerden yararlan:
+
+- Fatih ve Tarihi Yarımada
+- Sultanahmet
+- Eminönü
+- Sirkeci
+- Kapalıçarşı çevresi
+- Balat ve Fener
+- Eyüp
+- Galata
+- Karaköy
+- Beyoğlu'nun tarihi yerleşimleri
+- Beşiktaş
+- Üsküdar
+- Boğaziçi
+- Haliç
+- İstanbul'un tarihi surları
+- Ormanlık alanlar
+- Tarihi mezarlıklar
+- Limanlar
+- Yeraltı sarnıçları ve tüneller
+
+İlk ana dünya, Tarihi Yarımada ve yakın çevresini esas alabilir. Diğer bölgeler coğrafi olarak anlamlı biçimde bu dünyaya bağlanmalı veya sonraki genişletmeler için ayrılmalıdır.
+
+İstanbul'un gerçek coğrafyasından ve tarihi kaynaklarından faydalan, ancak birebir tarihsel rekonstrüksiyon yapmak zorunda değilsin.
+
+Oyun alternatif bir karanlık fantastik evrende geçtiği için yaratıcı özgürlüğün bulunmaktadır.
+
+Her bölgenin kendine özgü mimarisi, sokak yapısı, doğal özellikleri ve karanlık atmosferi bulunmalıdır.
+
+# 8. ŞEHİR TASARIMI
+
+Şehrin yapay, simetrik veya sürekli aynı binaların tekrarlandığı bir ortam gibi görünmesini istemiyorum.
+
+Doğal biçimde gelişmiş tarihi bir şehir görünümü oluştur.
+
+Şehir içerisinde şunlar bulunmalıdır:
+
+- Dar ve geniş sokaklar
+- Birbirine bağlanan mahalleler
+- Yokuşlar
+- Merdivenler
+- Taş kaldırımlar
+- Arnavut kaldırımlı yollar
+- Çıkmaz sokaklar
+- Büyük meydanlar
+- Küçük avlular
+- Çeşmeler
+- Tarihi camiler
+- Hanlar
+- Çarşılar
+- Terk edilmiş dükkanlar
+- Yıkılmış mahalleler
+- Deniz manzaralı sokaklar
+- Şehir surlarına açılan yollar
+- Liman ve iskele bölgeleri
+- Köprüler ve geçitler
+- Bahçeler
+- Ormanlık alanlar
+
+Binaların boyutları, yükseklikleri, çatıları, pencereleri, cumbaları, kapıları ve mimari detayları farklılık göstermelidir.
+
+Aynı bina modelinin arka arkaya tekrarlandığı uzun sokaklar oluşturma.
+
+Modüler varlıkları farklı kombinasyonlarda kullanarak çeşitlilik oluştur.
+
+Çevresel nesneleri rastgele yerleştirmek yerine mimari ve kullanım amaçlarına uygun konumlara yerleştir.
+
+# 9. DARK FANTASY ATMOSFERİ
+
+Oyunun bütün bölgelerinde karanlık, mistik, tehditkar ve ağır bir atmosfer bulunmalıdır.
+
+Karanlık atmosfer yalnızca ekranın parlaklığını düşürerek elde edilmemelidir.
+
+Aydınlatma, renk paleti, hava koşulları, çevre tasarımı ve mimari detaylar birlikte bu atmosferi oluşturmalıdır.
+
+Ana görsel unsurlar:
+
+- Koyu mavi ve gri gökyüzü
+- Yoğun, hareketli bulutlar
+- Ay ışığı
+- Yağmur
+- Islak zemin
+- Su birikintileri
+- Sokaklardaki ışık yansımaları
+- Atmosferik sis
+- Yıpranmış binalar
+- Eskimiş ahşaplar
+- Yosun tutmuş taşlar
+- Sarmaşıklar
+- Kırmızı ve solgun bitkiler
+- Rüzgarda hareket eden kumaşlar
+- Sıcak renkli sokak fenerleri
+- Pencerelerden yayılan loş ışıklar
+- Uzak bölgelerdeki lanet izleri
+- Terk edilmiş yapılar
+- Yıkıntılar
+- Tarihi şehir silüeti
+
+Oyunun karanlık görünmesi, oyuncunun çevresini görememesi anlamına gelmemelidir.
+
+Çevre detayları rahatlıkla seçilebilmeli, sokaklar okunabilir olmalı ve karanlık alanlarla aydınlatılmış alanlar arasında doğal bir kontrast bulunmalıdır.
+
+Renkler ve ışıklandırma ucuz bir korku oyunu görünümü vermemelidir.
+
+Hedefimiz olgun, gerçekçi, sinematik ve profesyonel bir dark fantasy sanat yönetimidir.
+
+# 10. GELİŞMİŞ GRAFİK SİSTEMLERİ
+
+Oyun motorunun desteklediği ölçüde aşağıdaki grafik tekniklerini kullan:
+
+- Physically Based Rendering (PBR)
+- Dinamik aydınlatma
+- Dinamik gölgeler
+- Ambient occlusion
+- Contact shadows
+- Bloom
+- Tone mapping
+- Color grading
+- Anti-aliasing
+- Atmosferik sis
+- Volumetrik ışık efektleri
+- Su yansımaları
+- Islak yüzey malzemeleri
+- Normal mapping
+- Uzaklık tabanlı detay seviyesi
+- Hareketli gökyüzü
+- Parçacık efektleri
+- Dinamik yağmur
+- Rüzgar animasyonları
+- Pelerin ve kumaş hareketleri
+
+Bu efektlerin yalnızca isimlerini kod içerisinde bulundurmak yeterli değildir. Görsel olarak gerçek bir katkı sağlamalıdırlar.
+
+Aynı zamanda performans açısından maliyetlerini değerlendir.
+
+# 11. GRAFİK MOTORU VE TEKNİK ALTYAPI
+
+Bu oyun için basit bir Canvas 2D çizim sistemi üzerine kurulu sahte üç boyutlu bir mimari istemiyorum.
+
+Gerçek zamanlı perspektifli üç boyutlu çevreler oluşturabilecek, donanım hızlandırmalı bir oyun motoru kullan.
+
+Three.js, Babylon.js veya amacımıza daha uygun başka bir tarayıcı tabanlı 3D motor tercih edilebilir.
+
+Teknik seçimi mevcut araçlara, performansa ve uzun vadeli geliştirme ihtiyaçlarına göre yap.
+
+WebGPU destekleniyorsa değerlendir. WebGL 2 uyumlu bir çizim seçeneği de bulunmalıdır.
+
+Oyunun görsel kalitesini artırmak için gerekli olan mimariyi başlangıçta doğru kur.
+
+İlerleyen aşamalarda tekrar tekrar grafik motoru değiştirmek zorunda kalmak istemiyorum.
+
+# 12. BÜYÜK DÜNYA VE CHUNK STREAMING
+
+8192 × 8192 metrelik dünyanın tamamını aynı anda belleğe yükleme.
+
+Dünya, dinamik yüklenebilen parçalara ayrılmalıdır.
+
+Başlangıç için 64 × 64 veya 128 × 128 metrelik dünya parçalarını değerlendir.
+
+64 × 64 metrelik parçalar kullanılırsa dünya toplamda 16.384 potansiyel parçadan oluşacaktır.
+
+Bu parçaların tamamını aynı anda çizme veya simüle etme.
+
+Aşağıdaki optimizasyon sistemlerini kullan:
+
+- Chunk streaming
+- Asenkron varlık yükleme
+- Komşu bölgeleri önceden yükleme
+- Frustum culling
+- Occlusion culling
+- Level of Detail (LOD)
+- GPU instancing
+- Mesh batching
+- Texture atlas
+- Object pooling
+- Sıkıştırılmış dokular
+- Optimize edilmiş 3D modeller
+- Gerektiğinde Web Workers
+- Bellek yönetimi
+- Uzak mesafe çevre temsilleri
+- Dinamik çizim mesafesi
+- Grafik kalite seçenekleri
+
+Oyuncu sokaklarda ilerlerken harita parçaları doğal şekilde yüklenmelidir.
+
+Gözle görülür bina belirmeleri, boş dünya parçaları, takılmalar ve ani yükleme sorunları mümkün olduğunca engellenmelidir.
+
+67 milyon ayrı JavaScript nesnesi, ayrı 3D karo modeli veya ayrı veri tabanı kaydı oluşturma.
+
+Dünya koordinat çözünürlüğüyle grafik geometrisinin çözünürlüğünü birbirinden bağımsız tasarla.
+
+# 13. PERFORMANS HEDEFİ
+
+Oyunun tarayıcıda akıcı çalışması çok önemlidir.
+
+Hedefimiz uygun donanımlarda 60 FPS ve üzeridir.
+
+Grafik kalitesinden gereksiz yere ödün verme, ancak optimize edilmemiş bir sahneyi profesyonel grafik kalitesi olarak sunma.
+
+Bilgisayar, tablet ve telefon desteği bulunmalıdır.
+
+Yatay ekran ve tam ekran kullanımını destekle.
+
+Grafik seçenekleri oluştur:
+
+- Düşük
+- Orta
+- Yüksek
+- Ultra
+
+Ultra grafik ayarları görsel kaliteyi önceliklendirmeli, düşük ve orta ayarlar daha zayıf cihazlarda akıcılığı hedeflemelidir.
+
+Performans testlerinde aşağıdaki verileri ölç:
+
+- Ortalama FPS
+- Kare süreleri
+- Düşük yüzdelik FPS değerleri
+- Bellek kullanımı
+- Grafik işlem yükü
+- Yüklenen dünya parçası sayısı
+- Varlık yükleme süreleri
+- Takılma sıklığı
+
+Ölçmediğin performans değerlerini tahmin ederek tamamlanmış sonuç gibi sunma.
+
+# 14. İLK SÜRÜMÜN ARAYÜZÜ
+
+İlk aşamada oyun arayüzü olabildiğince sade olmalıdır.
+
+Henüz RPG sistemleri geliştirilmediği için gereksiz paneller, görev listeleri, sohbet ekranları, yetenek çubukları veya karakter istatistikleri bulunmamalıdır.
+
+Yalnızca aşağıdaki temel unsurlar yeterlidir:
+
+- Oyunun adı
+- Bulunulan bölgenin adı
+- Küçük harita
+- Açılabilir dünya haritası
+- Grafik ayarları
+- Kamera ayarları
+- Tam ekran seçeneği
+- İsteğe bağlı FPS göstergesi
+- Hareket kontrolleri
+
+Oyuncunun çevreyi görmesini engelleyen büyük arayüz elemanları oluşturma.
+
+# 15. GELİŞTİRME YÖNTEMİ
+
+Geliştirmeye sıfırdan, temiz ve bağımsız bir proje yapısıyla başla.
+
+Daha önce geliştirilmiş İstanbul: Yedi Lanet projelerine veya Football Dynasty projesine müdahale etme.
+
+Joe'nun geliştirdiği oyunla bu proje birbirinden tamamen bağımsız olmalıdır.
+
+Mevcut GitHub depolarına, Firebase projelerine veya başka oyun dosyalarına izinsiz yazma.
+
+Yeni proje için ayrı bir çalışma dizini oluştur.
+
+Gerekirse yeni ve bağımsız bir GitHub deposu kullanılabilir. Ancak mevcut projelerle hiçbir dosya, veri tabanı veya yayınlama çakışması oluşmamalıdır.
+
+Ücretli hizmetlere, sunuculara veya API'lere onayım olmadan zorunlu bağımlılık oluşturma.
+
+## 15.1. Otonom çalışma
+
+Geliştirme sürecinde mümkün olduğunca bağımsız hareket et.
+
+Her küçük teknik kararda benden onay isteme.
+
+Oyun motoru, dosya yapısı, grafik optimizasyonu, dünya üretimi ve benzeri teknik konularda uygun kararları kendin ver.
+
+Yalnızca gerçekten gerekli olan erişimler, ücretli hizmetler veya önemli tasarım değişiklikleri konusunda benden onay iste.
+
+Sadece plan hazırlayıp durma. Çalışan kodlar, kullanılabilir grafik varlıkları ve gerçek oyun sahneleri üret.
+
+## 15.2. Görsel kaliteye göre geliştirme
+
+Öncelikle 8192 × 8192 dünya altyapısını oluştur ve bu dünya içerisinde yüksek kaliteli, yoğun bir İstanbul mahallesi inşa et.
+
+Bu mahalle küçük ve bağımsız bir demo haritası olmamalıdır. Büyük dünyanın gerçek bir parçası olmalıdır.
+
+Örnek mahallenin grafik kalitesi hedeflenen seviyeye yaklaştığında aynı üretim standardını diğer bölgelere yay.
+
+Görsel olarak başarısız bir mimariyi bütün haritaya kopyalama.
+
+Gerekirse başarısız grafik bileşenlerini kaldır ve yeniden üret.
+
+Mevcut bir sistemi sırf üzerinde emek harcanmış olduğu için koruma.
+
+# 16. TEST VE DOĞRULAMA
+
+Her önemli geliştirmeden sonra oyunu gerçek bir tarayıcı ortamında çalıştır.
+
+Mümkünse karakteri kontrol et, sokaklarda dolaş ve kamerayı farklı yönlere çevir.
+
+Şunları kontrol et:
+
+- Oyunun sorunsuz açılması
+- Grafik varlıklarının yüklenmesi
+- Karakter hareketlerinin akıcılığı
+- Kamera davranışı
+- Bina çarpışmaları
+- Zeminin düzgün görünmesi
+- Dokuların gerilmemesi
+- Nesnelerin ölçeklerinin tutarlı olması
+- Çevrenin doğal derinliğe sahip olması
+- Haritanın kesintisiz yüklenmesi
+- Işıklandırma
+- Gölgeler
+- Atmosfer
+- Görsel bütünlük
+- Performans
+
+Bana gösterdiğin gerçek oynanış ekran görüntüleri doğrudan çalışan oyundan alınmış olmalıdır.
+
+Yapay zeka ile oluşturulmuş konsept görsellerini, Photoshop benzeri araçlarla hazırlanmış kompozisyonları veya oyun dışında üretilmiş sahne görüntülerini gerçek oynanış ekran görüntüsü olarak sunma.
+
+Gerçek oyun görüntüsünü referans görselle karşılaştır.
+
+Aralarında büyük kalite farkı bulunuyorsa bunu açıkça belirt ve farkın teknik nedenlerini tespit et.
+
+# 17. BİRİNCİ AŞAMANIN TAMAMLANMA KRİTERLERİ
+
+Aşağıdaki kriterler karşılanmadan birinci aşamayı tamamlanmış sayma:
+
+- Gerçek zamanlı 3D dünya çalışıyor.
+- Üçüncü şahıs kamera sistemi çalışıyor.
+- Ana karakter doğal ve akıcı hareket ediyor.
+- Ana karakter görsel olarak profesyonel seviyeye yaklaşmış durumda.
+- 8192 × 8192 dünya altyapısı çalışıyor.
+- Dünya parçaları dinamik yükleniyor.
+- Çevrede gerçek 3D mimari bulunuyor.
+- Yapay zeka üretimli grafik varlıkları oyun içerisine entegre edilmiş durumda.
+- Sokaklar birbirine doğal biçimde bağlanıyor.
+- Binalar ve çevresel engeller fiziksel olarak işlevsel.
+- Karanlık atmosfer bütün bölgelerde korunuyor.
+- Yağmur, sis ve ışıklandırma görsel olarak tatmin edici.
+- Dünya boş ve tekdüze görünmüyor.
+- Gerçek oynanış görüntüleri referans görsele mümkün olduğunca yaklaşıyor.
+- Uygun donanımlarda 60 FPS hedefi test ediliyor.
+- Tarayıcıda oynanabilir bir sürüm teslim ediliyor.
+- Ben oyunu inceleyip görsel kaliteyi onaylıyorum.
+
+# 18. İLERİDE EKLENECEK RPG SİSTEMLERİ
+
+Aşağıdaki sistemler oyunun nihai hedefinin parçalarıdır, ancak birinci aşamada geliştirilmeyecektir:
+
+- Karakter sınıfları
+- Seviye ve tecrübe sistemi
+- Yetenek ağaçları
+- Gerçek zamanlı savaş
+- Silah ve zırh sistemleri
+- Eşya düşürme
+- Ekipman geliştirme
+- Üretim ve zanaatkarlık
+- Görev sistemi
+- Ana hikaye
+- Yan hikayeler
+- Türk mitolojisinden esinlenen yaratıklar
+- Lanetlenmiş insanlar ve hayvanlar
+- Boss savaşları
+- Zindanlar
+- Gizli mağaralar
+- Dinamik dünya olayları
+- Yaşayan NPC'ler
+- Günlük yaşam rutinleri
+- Şehir muhafızları
+- Esnaflar
+- Ticaret
+- Ekonomi
+- Loncalar
+- Evcil hayvanlar
+- Bağımsız yapay zeka kontrollü maceracılar
+- Çok oyunculu sistem
+- Kalıcı dünya kayıtları
+
+Mevcut altyapıyı ileride bu sistemlerin eklenebileceği şekilde tasarla. Fakat henüz bu sistemleri uygulamaya başlayarak görsel geliştirme sürecinden uzaklaşma.
+
+# 19. SON VE BAĞLAYICI TALİMAT
+
+Bu projenin önceliği hızlı bir şekilde çok fazla özellik eklemek değildir.
+
+Önceliğimiz gerçekten güzel görünen ve içerisinde dolaşmaktan keyif alınan bir dünya oluşturmaktır.
+
+Sıradan bir tarayıcı oyunu, basit bir 3D demo, geometrik binalarla doldurulmuş bir harita veya konsept görsellerden oluşan sahte bir oyun istemiyorum.
+
+Bana sürekli güzel görseller üretip oyunun içerisinde aynı kaliteyi sağlayamamanı kabul etmiyorum.
+
+Ürettiğin sanatsal varlıkları gerçek oyun dünyasına aktar.
+
+Geliştirme sürecinde görsel kaliteyi sürekli kontrol et, başarısız sonuçları yeniden ele al ve gerektiğinde teknik yaklaşımını değiştir.
+
+Her güncellemede gerçekten hangi değişiklikleri gerçekleştirdiğini, hangi varlıkları oyuna entegre ettiğini, neyi test ettiğini ve hangi eksikliklerin kaldığını raporla.
+
+Geliştirme sürecinde mümkün olduğunca bağımsız çalış, ancak gerçekleştirmediğin işlemleri gerçekleştirilmiş gibi gösterme.
+
+Nihai hedefimiz yalnızca karanlık bir İstanbul resmi oluşturmak değildir.
+
+**Nihai hedefimiz o İstanbul'un içerisinde gerçekten yürüyebilmektir.**
+
+Şimdi plan hazırlayıp durmak yerine temiz ve bağımsız projeyi oluştur, doğru grafik mimarisini kur ve birinci aşamanın gerçek geliştirme çalışmalarına başla.
