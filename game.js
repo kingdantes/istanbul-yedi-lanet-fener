@@ -48,6 +48,40 @@ let wave={value:0}
 let wetness={value:1},windClock={value:0}
 const climates={rain:[.0094,1,1,1.92,1],mist:[.024,.34,.52,1.06,.86],breeze:[.007,.52,0,2.42,1.12],storm:[.014,1.82,1,1.32,.80]}
 let wind=1,cycleTime=0,coatWater=.6
+const wetField34={x:-33,z:-31,w:66,d:63,n:256};
+const wetData34=new Uint8Array(wetField34.n**2*2);
+const wetTex34=new T.DataTexture(wetData34,wetField34.n,wetField34.n,T.RGFormat,T.UnsignedByteType);
+wetTex34.magFilter=wetTex34.minFilter=T.LinearFilter;wetTex34.needsUpdate=true;
+const lampImages34={value:Array.from({length:4},()=>new T.Vector4())};
+const waterFilm34={value:1},filmBudget34={value:0};
+let wetSamples34=0;
+function inWetField34(x,z){
+ const f=wetField34;return x>=f.x&&x<f.x+f.w&&z>=f.z&&z<f.z+f.d;
+}
+function wetSurface34(x,z,j=1){
+ const f=wetField34;
+ if(!inWetField34(x,z))return 1;
+ const u=Math.floor((x-f.x)/f.w*f.n),v=Math.floor((z-f.z)/f.d*f.n);
+ return wetData34[(v*f.n+u)*2+j]/255;
+}
+function waterCapacity34(x,z){
+ // Irregular low spots on the flagstones, plus the depressions beside the crowned lane.
+ const waviness=.22*sin(z*.72+x*.44)+.10*sin(z*2.42-x*.93);
+ const gutter=Math.exp(-Math.pow((abs(x)-2.2+waviness)/.49,2))*.51;
+ const stones=.44+.22*sin(x*2.75+sin(z*1.08))+.19*cos(z*1.34+x*.71)+.10*sin(z*4.69-x*2.83);
+ return min(1,max(0,(max(gutter,stones+gutter*.55)-.33)*1.43));
+}
+function populateWetField34(){
+ const f=wetField34;
+ for(let iz=0;iz<f.n;iz++)for(let ix=0;ix<f.n;ix++){
+  const x=f.x+(ix+.5)*f.w/f.n,z=f.z+(iz+.5)*f.d/f.n,j=(iz*f.n+ix)*2;
+  const open=!shelter(x,z)&&free(x,z,0,.035);
+  wetData34[j]=open?255:0;
+  wetData34[j+1]=open?Math.round(255*waterCapacity34(x,z)):0;
+  if(open)wetSamples34++;
+ }
+ wetTex34.needsUpdate=true;
+}
 const precipitation={value:1},skySequence=['rain','storm','mist','breeze','mist']
 function skyAt(t){return skySequence[Math.floor(max(0,t)/55)%skySequence.length]}
 function densityCount(q,amount){return 2*Math.round([150,400,900,1400][q]*min(1,amount))}
@@ -70,6 +104,8 @@ let count=densityCount(quality,precipitation.value)
 rain.visible=count>0;rg.setDrawRange(0,count)
 let exposure=min(1,precipitation.value*1.55)
 wetness.value=humidity(wetness.value,exposure,dt)
+waterFilm34.value+=(exposure-waterFilm34.value)*(1-Math.exp(-dt*(exposure>waterFilm34.value?1.30:.73)));
+filmBudget34.value=quality===0?0:quality===1?2:4;
 coatWater=humidity(coatWater,shelter(pos.x,pos.z)>pos.y+1.7?0:exposure,dt)
 capeMat.roughness=.81-.39*coatWater
 capeMat.color.copy($('outfit').value==='red'?redDye:ivoryDye).multiplyScalar(1-.23*coatWater)
@@ -90,26 +126,89 @@ outgoingLight*=vec3(1.,.83,.65)*(.49+shade*.77+.09*sin(now*2.+flicker)+.045*cos(
 #include <opaque_fragment>`)
 }
 ground.onBeforeCompile=q=>{
-q.uniforms.drizzle=wetness;q.uniforms.rainfall=precipitation;q.uniforms.moment=wave
-q.fragmentShader='uniform float drizzle,rainfall; uniform float moment;\n'+q.fragmentShader.replace('#include <roughnessmap_fragment>',`
-#include <roughnessmap_fragment>
-vec2 cell=vMapUv*3.;
-vec2 rel=vec2(0.);float ring=0.;
-if(rainfall>.01&&dot(vViewPosition,vViewPosition)<144.){
-float id=fract(sin(dot(floor(cell),vec2(53.17,89.11)))*4325.);
-rel=fract(cell)-.5+vec2(fract(id*7.),fract(id*19.))*.28-.14;
-float age=fract(moment*1.36+id*15.);
-float rangeD=length(rel);
-ring=(1.-smoothstep(.005,.026,abs(rangeD-age*.27)))*(1.-age)*rainfall*step(.48,id)*(1.-smoothstep(4.,12.,length(vViewPosition)));
-}
-float pool=.5+.23*sin(cell.x*.36+sin(cell.y*.77))+.22*cos(cell.y*.58+cell.x*.43);
-pool+=.085*sin(cell.x*1.27+cell.y*.71)*cos(cell.y*1.14);
-float sheen=smoothstep(.48,.85,pool);
-roughnessFactor=mix(.77,mix(.58,.365,sheen),drizzle)+ring*.16;
-`).replace('#include <normal_fragment_maps>',`
-#include <normal_fragment_maps>
-normal=normalize(normal+vec3(rel.x,rel.y,0.)*ring*.39);
-`)
+ q.uniforms.drizzle=wetness;q.uniforms.rainfall=precipitation;q.uniforms.moment=wave;
+ q.uniforms.wetField34={value:wetTex34};q.uniforms.lampImages34=lampImages34;
+ q.uniforms.film34=waterFilm34;q.uniforms.filmBudget34=filmBudget34;
+ q.vertexShader='varying vec3 stonePosition34;\n'+q.vertexShader.replace('#include <project_vertex>',`
+ vec4 ws34=vec4(transformed,1.0);
+ #ifdef USE_INSTANCING
+ ws34=instanceMatrix*ws34;
+ #endif
+ stonePosition34=(modelMatrix*ws34).xyz;
+ #include <project_vertex>`);
+ q.fragmentShader=`uniform float drizzle,rainfall,moment,film34,filmBudget34;
+ uniform sampler2D wetField34;
+ uniform vec4 lampImages34[4];
+ varying vec3 stonePosition34;
+ float stoneHash34(vec2 p){
+  vec3 q=fract(vec3(p.xyx)*.1031);
+  q+=dot(q,q.yzx+33.33);
+  return fract((q.x+q.y)*q.z);
+ }
+ `+q.fragmentShader.replace('#include <map_fragment>',`
+ #include <map_fragment>
+ vec2 fieldUv34=(stonePosition34.xz-vec2(-33.,-31.))/vec2(66.,63.);
+ vec2 fieldEdge34=min(fieldUv34,1.-fieldUv34);
+ float fieldBlend34=smoothstep(0.,.045,min(fieldEdge34.x,fieldEdge34.y));
+ vec2 waterMask34=fieldBlend34>0.?texture2D(wetField34,fieldUv34).rg:vec2(1.,0.);
+ float localWet34=drizzle*mix(1.,mix(.17,1.,waterMask34.r),fieldBlend34);
+ float joints34=dot(diffuseColor.rgb,vec3(.2126,.7152,.0722));
+ float polish34=smoothstep(.024,.115,joints34);
+ float filmDepth34=film34*fieldBlend34*waterMask34.g*smoothstep(.17,.78,waterMask34.r);
+ diffuseColor.rgb*=mix(1.,.76,localWet34*.57+filmDepth34*.38);
+ `).replace('#include <roughnessmap_fragment>',`
+ #include <roughnessmap_fragment>
+ vec2 cell=stonePosition34.xz*1.37;
+ vec2 rel=vec2(0.);float ring=0.;
+ if(rainfall>.01&&dot(vViewPosition,vViewPosition)<144.&&localWet34>.19){
+  float id=stoneHash34(floor(cell));
+  rel=fract(cell)-.5+vec2(fract(id*7.),fract(id*19.))*.28-.14;
+  float age=fract(moment*1.36+id*15.);
+  ring=(1.-smoothstep(.005,.026,abs(length(rel)-age*.27)))*(1.-age)*rainfall*step(.48,id)
+      *(1.-smoothstep(4.,12.,length(vViewPosition)))*mix(1.,waterMask34.r,fieldBlend34);
+ }
+ float smallSheen34=.5+.23*sin(cell.x*.36+sin(cell.y*.77))+.22*cos(cell.y*.58+cell.x*.43);
+ roughnessFactor=mix(.77,mix(.62,.43,smoothstep(.48,.78,smallSheen34)),localWet34);
+ roughnessFactor=mix(roughnessFactor,.245,smoothstep(.12,.72,filmDepth34)*polish34)+ring*.16;
+ `).replace('#include <normal_fragment_maps>',`
+ #include <normal_fragment_maps>
+ normal=normalize(normal+vec3(rel.x,rel.y,0.)*ring*.39);
+ `).replace('#include <opaque_fragment>',`
+ // Project the virtual image of each real street lamp across this horizontal surface.
+ // The tight core and rough, rain-broken shoulder share the same camera-relative centre.
+ if(filmDepth34>.035&&filmBudget34>0.&&dot(vViewPosition,vViewPosition)<625.){
+  vec2 worldXZ34=stonePosition34.xz;
+  float eyeHeight34=clamp(cameraPosition.y-stonePosition34.y,.13,9.);
+  float glint34=0.;
+  float grain34=stoneHash34(floor(worldXZ34*32.));
+  float chop34=.66+.24*sin(worldXZ34.y*28.3+sin(worldXZ34.x*16.)+moment*2.3)+grain34*.16;
+  float puddle34=smoothstep(.10,.73,filmDepth34+.055*(grain34-.5));
+  float grazing34=1.-eyeHeight34/max(eyeHeight34,length(vViewPosition));
+  float skyFilm34=puddle34*(.34+.66*grazing34*grazing34)*(.42+.58*chop34);
+  // Sky reflection is a cool response on the wet micro-surface, not extra scene light.
+  outgoingLight=mix(outgoingLight,outgoingLight*.68+vec3(.125,.221,.340),skyFilm34*polish34);
+  for(int j=0;j<4;j++){
+   if(float(j)>=filmBudget34)break;
+   vec4 lamp34=lampImages34[j];
+   if(lamp34.w<.01)continue;
+   vec2 ray34=lamp34.xz-cameraPosition.xz;
+   float rayLen34=max(.07,length(ray34));
+   vec2 axis34=ray34/rayLen34;
+   vec2 centre34=cameraPosition.xz+ray34*(eyeHeight34/(eyeHeight34+max(.6,lamp34.y-stonePosition34.y)));
+   vec2 delta34=worldXZ34-centre34;
+   float along34=dot(delta34,axis34),across34=dot(delta34,vec2(axis34.y,-axis34.x));
+   float distort34=.044*sin(worldXZ34.y*15.+moment*2.1)+.024*cos(worldXZ34.x*18.-moment*1.3);
+   float width34=.245+rayLen34*.014;
+   float u34=(across34+distort34)/width34;
+   float v34=along34/(.62+rayLen34*.088);
+   float streak34=exp(-2.4*u34*u34-1.55*v34*v34);
+   float core34=exp(-9.5*u34*u34-4.9*v34*v34);
+   glint34+=lamp34.w*(streak34*.72*chop34+core34*.56)*max(0.,1.-rayLen34*.028);
+  }
+  float bits34=mix(.24,1.,polish34)*(.64+.36*chop34);
+  outgoingLight+=vec3(1.,.51,.20)*min(.92,glint34)*smoothstep(.025,.38,filmDepth34)*bits34;
+ }
+ #include <opaque_fragment>`);
 }
 // Outdoor courtyard paving uses world-space UV density rather than stretched box UVs.
 const courtStone21=ground.clone();
@@ -169,6 +268,16 @@ function streetLight(dt,t){
  let target=(19+sin(t*7+v.x)+.55*cos(t*11+v.z))*(v.power25??1)*min(1,max(0,(14-v.distanceTo(pos))/4))
  l.intensity+=(target-l.intensity)*(1-Math.exp(-12*dt))
  }
+ // Rank by distance as the visible lights are, and share intensity/position with the ground shader.
+ let active=0;
+ for(const v of nearby){
+  if(active>=filmBudget34.value)break;
+  const l=lights.find(a=>a.userData.source===v);
+  if(l&&l.intensity>.15&&inWetField34(v.x,v.z)){
+   lampImages34.value[active++].set(v.x,v.y,v.z,min(1,l.intensity/17));
+  }
+ }
+ for(let i=active;i<4;i++)lampImages34.value[i].w=0;
  let n=0
  for(let v of nearby){
  let size=2.25*min(1,max(0,(30-v.distanceTo(pos))/5))
@@ -2336,11 +2445,11 @@ function shelter(x,z){
 function rainHit(x,z,y){
  if(quality<1||(z< -31.6&&!onDeck(x,z))||shelter(x,z)||!free(x,z,0,.06))return
  let r=rings[8+rainIndex++%32]
- r.age=0;r.size=.065+.03*wetness.value
+ r.age=0;r.size=.055+.041*wetness.value*wetSurface34(x,z)
  r.p.set(x,y+.009,z);surfaceTilt(x,z,r.q)
 }
 function impact(x,z,speed){
- if(speed<.55||wetness.value<.24||(z< -31.6&&!onDeck(x,z))||shelter(x,z))return
+ if(speed<.55||waterFilm34.value<.24||(z< -31.6&&!onDeck(x,z))||shelter(x,z)||wetSurface34(x,z)<.28)return
  let r=rings[ringIndex++%8]
  r.age=0;r.p.set(x,elevation(x,z)+.013,z);surfaceTilt(x,z,r.q);r.size=.13+.027*speed
 }
@@ -2904,8 +3013,7 @@ for(let {item,geom,low} of garmentLOD)item.geometry=dist<2.25?geom:low
 hero.visible=dist>(portrait?.23:.58);skullMesh.geometry=dist<1.9?closeFace:walkFace;hoodMesh23.geometry=dist<2.15?hoodClose23:hoodFar23;skullMesh.visible=cos(yaw-hero.rotation.y)<.71;contactShadows()
 if(lightOrigin.distanceToSquared(pos)>1||quality!==lastLOD){
 lightOrigin.copy(pos);sun.position.copy(pos).add(new V(-10,31,-22));sun.target.position.copy(pos);sun.shadow.needsUpdate=true}
-streetLight(dt,t)
-weather(dt);marketDrips32(t)
+weather(dt);streetLight(dt,t);marketDrips32(t)
 if(rain.visible){
 const [rainDX20,rainDZ20]=rainOffset20(pos.x-rainOrigin20.x,pos.z-rainOrigin20.z);rainOrigin20.copy(pos);rain.position.set(pos.x,0,pos.z)
 for(let i=1;i<rg.drawRange.count*3;i+=6){
@@ -2972,6 +3080,7 @@ stamp=now;draw(false);$('place').textContent=onDeck(pos.x,pos.z)?'Kayıkhane':sh
 if(!$('stats').hidden){let sorted=[...frames].sort((a,b)=>b-a),avg=frames.reduce((a,b)=>a+b)/frames.length
 $('stats').textContent=[(1000/avg).toFixed(1)+' FPS · '+view.width+'×'+view.height+' · '+avg.toFixed(1)+' ms · %1 '+(1000/sorted[Math.floor(sorted.length*.01)]).toFixed(1)+' FPS',chunks.size+' aktif · '+reserve.size+' yedek · '+reused+' tekrar · '+r.info.render.calls+' çizim · '+r.info.render.triangles+' üçgen',loadTime+' ms hazırlık · '+frames.filter(f=>f>50).length+'/'+frames.length+' kare >50ms',performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB JS':''].join('\n')}}
 requestAnimationFrame(tick)}
+populateWetField34();
 if(location.hash==='#bahce')$('garden').click()
 if(location.hash==='#kontrol'){
 const initial=chunks.get('-1,0'), bounds=blocks.find(([x,z,w,h])=>w===4.22&&Math.abs(x)<10)
@@ -3108,6 +3217,9 @@ checks.halicCati30=skylineRoof30.map.image.width>=384&&far.children.some(o=>o.is
 checks.halicCephe30=far.children.length<32&&far.children.every(o=>o.isInstancedMesh&&!o.castShadow)&&far.children.some(o=>o.geometry===skylineArch30&&o.material===skylineGlow30&&o.count>=48);
 checks.halicBakis30=skylineVisible30(64,-9,0)&&skylineVisible30(64,-9,-pi/2)&&!skylineVisible30(64,-9,pi)&&!skylineVisible30(0,131,0);
 checks.halicYagmur30=wm.uniforms.airWet30===precipitation&&ground.envMapIntensity===.105&&courtStone21.envMapIntensity===.105&&terrace.onBeforeCompile===ground.onBeforeCompile;
+checks.sokakYagis34=wetSamples34>21000&&wetSurface34(0,6,0)>.9&&wetSurface34(-1.47,6,0)<.1&&wetSurface34(-31.2,0,0)<.1;
+checks.dosemeSuyu34=wetTex34.image.data===wetData34&&wetSurface34(-1.47,6)===0&&Array.from({length:99},(_,j)=>wetSurface34(0,9-j*.25)).some(x=>x>.64);
+checks.yansimaIsik34=lampImages34.value.length===lights.length&&lampImages34.value.every(x=>x.w===0)&&filmBudget34.value===0;
 checks.pazarTente32=(()=>{stream(0,11);const c=chunks.get('0,0');return marketFabric32[0].map.image.width>=384&&[awning32,hem32].every(g=>c.p.children.filter(o=>o.geometry===g).reduce((n,o)=>n+o.count,0)===5)})();
 checks.pazarAlti32=validRoute([0,11],shelterStop32.to)&&free(...shelterStop32.to)&&marketRoof32(...shelterStop32.to)>2.25&&marketRoof32(0,6)===0&&cameraPoint(-1.17,1.78,6)&&!cameraPoint(-1.17,2.31,6);
 checks.pazarSagak32=marketRoof32(1.08,-7)>2.25&&marketRoof32(2.3,-2)===0&&marketRoof32(-1.17,9)===0;
@@ -3196,7 +3308,7 @@ checks.deckYagmur26=(()=>{
  return open&&isolated;
 })();
 window.sonuc=checks
-window.fenerDiagnostics=()=>({marketDripSegments:eaveGeom32.drawRange.count/2,marketRoof:marketRoof32(pos.x,pos.z),reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
+window.fenerDiagnostics=()=>({stoneWater:waterFilm34.value,stoneExposure:wetSurface34(pos.x,pos.z,0),stoneLightBudget:filmBudget34.value,stoneReflectors:lampImages34.value.filter(v=>v.w>.01).length,marketDripSegments:eaveGeom32.drawRange.count/2,marketRoof:marketRoof32(pos.x,pos.z),reflectionUpdates:reflectionUpdates30,reflectionVisible:mirror.visible,skylineVisible:far.visible,skylineBatches:far.children.length,renderedFrames:renderedFrames22,hoodVertices:hoodMesh23.geometry.attributes.position.count,capeVertices:cape.geometry.attributes.position.count,portrait:!!portrait,cameraDistance:dist,shoulderOffset:clearShoulder,weather:$('skyMode').value,fogDensity:scene.fog.density,rainAmount:precipitation.value,wind,activeKeys:Object.keys(keys).filter(k=>keys[k]),zoom:+$('zoom').value,x:pos.x,y:pos.y,z:pos.z,yaw,pitch,quality,route:route.length,marker:marker?.slice()??null,routeName:routeName25,routeNotice:notice,routeArrived:routeArrived27,chunk:[cx,cz],roofCover:shelter(pos.x,pos.z),mapBlocks:mapBlocks25,totalBlocks:blocks.length,frames:frames.slice(),activeChunks:chunks.size,cachedChunks:reserve.size,drawCalls:r.info.render.calls,triangles:r.info.render.triangles,geometries:r.info.memory.geometries,textures:r.info.memory.textures,loadTime});
 }
 
 $('selvi').onclick=()=>{reset();pos.set(0,0,106);aim.set(0,1.44,106);hero.rotation.y=yaw=pi;pitch=.02;stream(0,106);closeGameDialog22($('options'))};
