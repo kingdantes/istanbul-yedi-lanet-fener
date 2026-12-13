@@ -227,3 +227,9 @@ Pazarda W ile rıhtıma ulaş. Sağa veya sola yaklaşık 15 metre yürüyüp ah
 
 - Mevcut kaynaklar ve ana/ek talimatlar korundu. Yeni oyun mekaniği veya görsel varlık eklenmedi. Ayrı özel GitHub deposuna yükleme için README, AGENTS.md, Codex kurulum komutları ve GitHub Actions derleme/WebGL iş akışı hazırlandı.
 - Gerçek WebGL 2 bağlamı, sahne kontrolleri, dört konumun ekran görüntüsü ve tarayıcı hata raporu üreten Playwright smoke testi eklendi. Donanım FPS ölçümü değildir. Bu iş akışı henüz GitHub üzerinde çalıştırılmadı. Normal sohbetin bağlayıcısı yeni depo oluşturma veya Codex Cloud ayarı değiştirme işlemini sunmadığı için yükleme ve ortam oluşturma bekliyor.
+
+## 13 Aralık 2026 — GitHub CI gerçek grafik doğrulaması
+
+- Fener v0.20 ayrı herkese açık depoya aktarıldı. Ana ve ek talimatlar korundu; şifreli giriş kapsam dışı. İlk çalışma (49103330280) npm ci ve temiz derlemede başarılı, Playwright 1.57.0 ile Ubuntu 26.04 uyumsuzluğu nedeniyle tarayıcı kurulumunda başarısız oldu.
+- İş akışı Ubuntu 24.04'e sabitlendi, test ve derleme dosyaları tetikleyiciye eklendi (cdbb151d86cf56b06235005671cd1896b0788bb9).
+- [CI #2](https://github.com/kingdantes/istanbul-yedi-lanet-fener/actions/runs/49103401791) tamamı başarılı: npm ci, temiz derleme, Chromium, gerçek WebGL 2.0 (ANGLE/SwiftShader), sahne kontrolleri; tarayıcı hata listesi boş. fener.png, selvi.png, hazire.png, hamam.png, webgl-report.json ve temiz derlenmiş Fener.html [test arşivinde](https://github.com/kingdantes/istanbul-yedi-lanet-fener/actions/runs/49103401791/artifacts/16671432770) kayıtlı. Görseller bu oturumda piksel düzeyinde incelenmedi; 60 FPS veya donanım performansı doğrulanmadı. Codex Cloud ortamı kurulmadı; normal sohbetin yerel ağ/GPU kısıtları değişmedi. Görsel onay kapısı ve RPG mekanikleri için bekleme kuralı geçerlidir. Bu oturumda oyun kaynağı değiştirilmedi, canlı dağıtım yapılmadı.
