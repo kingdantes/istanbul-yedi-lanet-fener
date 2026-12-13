@@ -27,7 +27,7 @@ try:
             checks = page.evaluate('window.sonuc')
             report['checks'] = checks
             assert checks and all(checks.values()), f'Scene assertions failed: {[k for k,v in checks.items() if not v]}'
-            for button, label, filename in [('home','Fener','fener'),('pier','Haliç İskelesi','iskele'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
+            for button, label, filename in [('home','Fener','fener'),('pier','Haliç İskelesi','iskele'),('east','Kayıkhane','kayikhane-yuksek'),('selvi','Selvi Avlusu','selvi'),('hazire','Sessiz Hazire','hazire'),('hamam','Çifte Hamam','hamam')]:
                 page.locator('#prefs').click()
                 page.locator('#'+button).click()
                 if label:
@@ -126,6 +126,14 @@ try:
             assert state()['marker'] is None
             page.locator('#world [data-close]').click()
             report['exploration'] = {'named_route': True, 'map_bounds_drawn': nav['mapBlocks'], 'active_bounds': nav['totalBlocks']}
+            page.locator('#prefs').click()
+            page.locator('#east').click()
+            page.locator('#map').click()
+            page.locator('#destination').select_option('Doğu İskelesi')
+            nav = state()
+            assert nav['routeName'] == 'Doğu İskelesi' and nav['route'] >= 2
+            page.locator('#world [data-close]').click()
+            report['exploration']['eastern_pier_route'] = True
             assert not report['errors'], report['errors']
             report['passed'] = True
         finally:

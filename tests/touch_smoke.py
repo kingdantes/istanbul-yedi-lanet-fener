@@ -71,6 +71,12 @@ def main():
                 page.locator('#clearPin').tap()
                 assert state()['marker'] is None
                 page.locator('#world [data-close]').tap()
+                page.locator('#prefs').tap()
+                page.locator('#east').tap()
+                page.locator('#map').tap()
+                page.locator('#destination').select_option('Doğu İskelesi')
+                assert state()['routeName'] == 'Doğu İskelesi' and state()['route'] >= 2
+                page.locator('#world [data-close]').tap()
                 assert not errors, errors
                 page.screenshot(path=str(OUT/'fener-mobil-yatay.png'), timeout=90000)
                 report = {'viewport': page.viewport_size, 'device': 'emulated landscape touch, SwiftShader',
@@ -78,7 +84,7 @@ def main():
                     'camera_delta_radians': round(abs(turned['yaw']-moved['yaw']),3),
                     'pinch_zoom_delta': round(pinch['zoom']-turned['zoom'],2),
                     'low_cloth_vertices': pinch['capeVertices'],
-                    'named_destination_and_clear': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
+                    'named_destination_and_clear': True, 'eastern_pier_route': True, 'no_stuck_input_after_dialog': True, 'errors': errors}
                 (OUT/'touch-report.json').write_text(json.dumps(report, indent=2))
                 print(json.dumps(report))
                 browser.close()
